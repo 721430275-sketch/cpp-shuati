@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C++ 期末考纲全覆盖刷题站 · 纯C++第1~5章</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 0.75rem;
+      overflow-x: auto;
+      font-size: 0.875rem;
+      line-height: 1.65;
+    }
+    .blank-hl {
+      background: rgba(251, 191, 36, 0.22);
+      color: #fcd34d;
+      border-bottom: 2px solid #f59e0b;
+      padding: 0 4px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: #4f46e5;
+      color: #ffffff;
+    }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-mono font-bold text-sm shadow-sm">C++</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 leading-tight">C++ 期末考纲刷题站</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">严格锁定第1~5章纯C++考纲 · 已剔除继承/模板/文件流/数据结构</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+        <button id="nav-practice" class="tab-btn active px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i><span>题库刷题</span>
+        </button>
+        <button id="nav-mock" class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+          <i data-lucide="timer" class="w-3.5 h-3.5"></i><span>全真模考</span>
+        </button>
+        <button id="nav-wrongbook" class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+          <i data-lucide="bookmark-x" class="w-3.5 h-3.5"></i><span>错题/收藏</span>
+          <span id="nav-wrong-badge" class="ml-0.5 px-1.5 py-0.2 bg-rose-500 text-white text-[10px] rounded-full font-bold hidden">0</span>
+        </button>
+        <button id="nav-syllabus" class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-slate-900 transition flex items-center gap-1.5">
+          <i data-lucide="list-checks" class="w-3.5 h-3.5"></i><span>考纲速查</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- 视图 1：分类刷题 -->
+    <section id="view-practice" class="space-y-4">
+      <!-- 顶部统计概览条 -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+        <div class="bg-white rounded-xl border border-slate-200 p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">考纲题库总量</div>
+            <div class="text-lg sm:text-xl font-bold text-slate-900"><span id="stat-total">0</span> <span class="text-xs font-normal text-slate-400">题</span></div>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">已作答进度</div>
+            <div class="text-lg sm:text-xl font-bold text-indigo-600"><span id="stat-done">0</span> <span id="stat-pct" class="text-xs font-normal text-slate-400">(0%)</span></div>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">当前正确率</div>
+            <div class="text-lg sm:text-xl font-bold text-emerald-600"><span id="stat-acc">0%</span></div>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="target" class="w-4 h-4"></i></div>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3 flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">错题本 / 收藏</div>
+            <div class="text-lg sm:text-xl font-bold text-rose-600"><span id="stat-wrong">0</span> <span class="text-xs font-normal text-slate-400">/ <span id="stat-fav">0</span></span></div>
+          </div>
+          <div class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="flame" class="w-4 h-4"></i></div>
+        </div>
+      </div>
+
+      <!-- 筛选与控制栏 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 space-y-3 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-chapter" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">全部考纲章节 (第1~5章)</option>
+            <option value="1">第1章 编程基础</option>
+            <option value="2">第2章 程序结构</option>
+            <option value="3">第3章 数组与指针</option>
+            <option value="4">第4章 函数</option>
+            <option value="5">第5章 类和对象</option>
+          </select>
+          <select id="filter-type" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">全部5大题型</option>
+            <option value="mcq">一、单项选择题</option>
+            <option value="tf">二、判断题 (新增)</option>
+            <option value="output">三、读程序写结果</option>
+            <option value="fill">四、程序填空</option>
+            <option value="coding">五、编写程序</option>
+          </select>
+          <select id="filter-source" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">全部题库来源</option>
+            <option value="23-24期末真题">23-24 期末真题</option>
+            <option value="24-25期末真题">24-25 期末真题</option>
+            <option value="期末样卷1">期末样卷 1</option>
+            <option value="考纲模拟卷">考纲模拟卷</option>
+            <option value="习题集第6章">习题集 第6章</option>
+            <option value="习题集第7章">习题集 第7章</option>
+            <option value="习题集第8章">习题集 第8章</option>
+            <option value="习题集第9章">习题集 第9章</option>
+            <option value="习题集第10章">习题集 第10章</option>
+          </select>
+          <select id="filter-status" class="text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">全部状态</option>
+            <option value="unanswered">只看未做</option>
+            <option value="wrong">只看做错</option>
+            <option value="fav">只看收藏</option>
+          </select>
+          <div class="relative flex-1 min-w-[160px]">
+            <input id="filter-search" type="text" placeholder="搜索关键词、代码、考点号(如 5.9)..." class="w-full text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-lg pl-8 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <div class="flex items-center gap-3 flex-wrap">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="toggle-recite" type="checkbox" class="rounded text-indigo-600 focus:ring-indigo-500">
+              <span class="font-medium text-slate-700">背题模式（直接显示答案与解析）</span>
+            </label>
+            <button id="btn-shuffle" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition flex items-center gap-1">
+              <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>随机乱序
+            </button>
+            <button id="btn-reset-filters" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 transition">重置筛选</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-slate-500">当前筛选：<strong id="filtered-count" class="text-indigo-600">0</strong> 题</span>
+            <button id="btn-clear-progress" class="text-rose-500 hover:text-rose-700 underline ml-2">清空刷题记录</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 主做题区 + 右侧答题卡 -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- 题目卡片 -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6">
+          <div id="question-container"></div>
+          <!-- 上一题 / 下一题导航 -->
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button id="btn-prev" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-medium text-slate-700 disabled:opacity-40 flex items-center gap-1.5 transition">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>上一题
+            </button>
+            <div class="text-xs text-slate-400 hidden sm:block">快捷键：<kbd class="px-1.5 py-0.5 bg-slate-100 rounded border">A-D</kbd> 选答案 · <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-100 rounded border">→</kbd> 切题</div>
+            <button id="btn-next" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-sm font-medium text-white disabled:opacity-40 flex items-center gap-1.5 transition shadow-sm">
+              下一题<i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- 答题卡 -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="grid-3x3" class="w-4 h-4 text-indigo-600"></i>答题卡
+            </h2>
+            <div class="flex items-center gap-2 text-[11px] text-slate-500">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>对</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span>错</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 inline-block"></span>未做</span>
+            </div>
+          </div>
+          <div id="answer-sheet" class="grid grid-cols-7 sm:grid-cols-9 lg:grid-cols-6 gap-1.5 max-h-[380px] overflow-y-auto scrollbar-thin pr-1"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 视图 2：全真模拟考 -->
+    <section id="view-mock" class="hidden space-y-4">
+      <div id="mock-intro" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 max-w-3xl mx-auto text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto">
+          <i data-lucide="award" class="w-7 h-7"></i>
+        </div>
+        <h2 class="text-xl font-bold text-slate-900">今年最新题型 · 全真期末模拟考</h2>
+        <p class="text-sm text-slate-600">严格按照课堂 PPT 公布的 100 分新试卷结构，从考纲题库中随机抽取组卷，全过程 120 分钟倒计时，交卷后自动批改并生成薄弱章节报告。</p>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-left text-xs pt-2">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="font-bold text-indigo-600">一、单选</div><div class="text-slate-600 mt-0.5">20题 × 2分 = 40分</div></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="font-bold text-indigo-600">二、判断</div><div class="text-slate-600 mt-0.5">6题 × 1分 = 6分</div></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="font-bold text-indigo-600">三、读程序</div><div class="text-slate-600 mt-0.5">4题 × 5分 = 20分</div></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="font-bold text-indigo-600">四、填空</div><div class="text-slate-600 mt-0.5">3题(≥8空) = 24分</div></div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 col-span-2 sm:col-span-1"><div class="font-bold text-indigo-600">五、编程</div><div class="text-slate-600 mt-0.5">1题 × 10分 = 10分</div></div>
+        </div>
+        <div class="pt-2">
+          <button id="btn-start-mock" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md transition">
+            立即组卷并开始模考
+          </button>
+        </div>
+      </div>
+
+      <div id="mock-running" class="hidden space-y-4">
+        <div class="sticky top-[60px] z-20 bg-slate-900 text-white rounded-xl px-4 py-3 flex items-center justify-between flex-wrap gap-2 shadow-md">
+          <div class="flex items-center gap-3">
+            <span class="text-xs sm:text-sm font-semibold">全真模拟考进行中</span>
+            <span class="px-2.5 py-0.5 rounded-md bg-slate-800 font-mono text-sm text-amber-300" id="mock-timer">120:00</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-submit-mock" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold transition">交卷并评分</button>
+            <button id="btn-quit-mock" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs sm:text-sm transition">退出</button>
+          </div>
+        </div>
+        <div id="mock-result-banner" class="hidden bg-white rounded-2xl border-2 border-indigo-200 p-5 shadow-sm"></div>
+        <div id="mock-paper-container" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- 视图 3：错题本与收藏夹 -->
+    <section id="view-wrongbook" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <button id="wb-tab-wrong" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-rose-600 text-white transition">错题本 (<span id="wb-wrong-cnt">0</span>)</button>
+          <button id="wb-tab-fav" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">收藏夹 (<span id="wb-fav-cnt">0</span>)</button>
+        </div>
+        <button id="btn-practice-wb" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">一键去刷题区专练</button>
+      </div>
+      <div id="wb-list" class="space-y-3"></div>
+    </section>
+
+    <!-- 视图 4：考纲速查 -->
+    <section id="view-syllabus" class="hidden space-y-4">
+      <div class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold">老师考前注意事项与考纲全览（第1~5章）</h2>
+          <p class="text-xs sm:text-sm text-indigo-100 mt-1">
+            <span class="inline-block px-1.5 py-0.5 rounded bg-amber-400 text-slate-900 font-bold text-[11px] mr-1">(*)</span> 语法小陷阱（单选/判断高频）
+            <span class="inline-block px-1.5 py-0.5 rounded bg-rose-400 text-white font-bold text-[11px] ml-2 mr-1">(@)</span> 核心重难点（读程序/填空/编程高频）
+          </p>
+        </div>
+        <div class="text-xs bg-white/15 backdrop-blur px-3.5 py-2 rounded-xl">
+          <div>已排除超纲内容：继承多态 / 虚函数 / 模板 / 文件流 / 数据结构</div>
+        </div>
+      </div>
+      <div id="syllabus-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+  </main>
+
+  <!-- 页面内确认弹窗（禁用 alert/confirm） -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <h3 id="modal-title" class="text-base font-bold text-slate-900">确认操作</h3>
+      <p id="modal-msg" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="modal-cancel" class="px-4 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-sm text-slate-700 font-medium">取消</button>
+        <button id="modal-confirm" class="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-sm text-white font-medium">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg opacity-0 pointer-events-none transition-opacity duration-200"></div>
+
+  <script>
+    const QUESTIONS = [{"id": "exam23_mcq_1", "type": "mcq", "chapter": 4, "source": "23-24期末真题", "point": "4.11 / 4.5", "stem": "以下关于函数的说法中，正确的是（ ）。", "options": ["A) 一个函数中可以定义另一个函数", "B) 一个程序中可以定义多个 main 函数", "C) 一个函数的返回值类型不可以是指针或引用", "D) 一个函数中可以用原型声明另一个函数"], "answer": "D", "explanation": "C++ 不允许在函数内部嵌套定义另一个函数（排除 A），一个程序只能有一个 main 函数（排除 B），函数返回值可以是指针或引用（排除 C），但可以在一个函数体内写另一个函数的原型声明（D 正确）。"}, {"id": "exam23_mcq_2", "type": "mcq", "chapter": 1, "source": "23-24期末真题", "point": "1.5 (@)", "stem": "以下表达式的值可以被作为 false 的是（ ）。", "options": ["A) \"0\"", "B) '\\0'", "C) \"\\0\"", "D) '0'"], "answer": "B", "explanation": "字符 '\\0' 的 ASCII 码为 0，作为逻辑值时为 false；字符 '0' 的 ASCII 码为 48（非 0 为 true）；字符串常量 \"0\" 和 \"\\0\" 代表非空首地址（非 0 为 true）。"}, {"id": "exam23_mcq_3", "type": "mcq", "chapter": 3, "source": "23-24期末真题", "point": "3.8 (@)", "stem": "下列选项中，不是运算符 * 功能的是（ ）。", "options": ["A) 乘法", "B) 解引用", "C) 定义指针", "D) 分配堆内存"], "answer": "D", "explanation": "* 可用于乘法运算、指针声明（定义指针）以及解引用指针；分配堆内存使用的是 new 运算符。"}, {"id": "exam23_mcq_5", "type": "mcq", "chapter": 1, "source": "23-24期末真题", "point": "1.6", "stem": "下列选项中，不是库函数名字的是（ ）。", "options": ["A) strlen", "B) sizeof", "C) exit", "D) sqrt"], "answer": "B", "explanation": "sizeof 是 C++ 的关键字/单目运算符（编译期求值），不是库函数；strlen、exit、sqrt 都是标准库函数。"}, {"id": "exam23_mcq_6", "type": "mcq", "chapter": 5, "source": "23-24期末真题", "point": "5.6", "stem": "关于类的构造函数，下列选项中正确的是（ ）。", "options": ["A) 构造函数的类型是 void", "B) 构造函数可以是私有的", "C) 构造函数不可以重载", "D) 构造函数必须被程序员明确定义"], "answer": "B", "explanation": "构造函数没有返回类型（连 void 也不能写，排除 A）；可以重载（排除 C）；若程序员未定义，编译器会合成默认构造函数（排除 D）；构造函数可以设为 private（如单例模式，B 正确）。"}, {"id": "exam23_mcq_11", "type": "mcq", "chapter": 3, "source": "23-24期末真题", "point": "3.10 / 3.6", "stem": "下面指针使用错误的一项是（ ）。", "options": ["A) char s[]=\"hello\"; char *p = s; cout<<p[2];", "B) char s[]=\"hello\"; char *p = &s; cout<<p;", "C) char s[]=\"hello\"; char *p = &s[0]; cout<<p[2];", "D) char s[]=\"hello\"; char *p = &s[0]; cout<<p;"], "answer": "B", "explanation": "&s 的类型是数组指针 char (*)[6]，不能直接赋值给 char* 类型的指针 p；而 s 和 &s[0] 的类型均为 char*。"}, {"id": "exam23_mcq_12", "type": "mcq", "chapter": 3, "source": "23-24期末真题", "point": "3.4 / 1.3", "stem": "下列字符串赋值不正确的是（ ）。", "options": ["A) char s[]=\"hello\"", "B) char s[]={'h','e','l','l','o','\\0'}", "C) char s[5]=\"hello\"", "D) char s[6]=\"hello\""], "answer": "C", "explanation": "字符串常量 \"hello\" 末尾会自动附加结束符 '\\0'，共占 6 个字节，因此 char s[5] 空间不足，会编译报错。"}, {"id": "exam23_mcq_14", "type": "mcq", "chapter": 2, "source": "23-24期末真题", "point": "2.1 / 2.7 / 2.11", "stem": "下面关于控制结构说法正确的是（ ）。", "options": ["A) 使用 while 循环，循环体至少执行一次", "B) continue 语句控制终止循环，循环结束，代码继续向下执行", "C) for 循环允许循环体执行 0 次", "D) switch 控制结构中必须包含 default 语句"], "answer": "C", "explanation": "while 和 for 均为当型循环，初始条件不满足时循环体执行 0 次（A 错、C 对）；continue 仅跳过本次循环剩余语句继续下一轮（B 错）；switch 中 default 分支是可选的（D 错）。"}, {"id": "exam23_mcq_15", "type": "mcq", "chapter": 5, "source": "23-24期末真题", "point": "5.13 / 5.8", "stem": "下列描述不正确的是（ ）。", "options": ["A) 每个类都有构造函数、析构函数、拷贝构造函数", "B) 构造函数和析构函数都可以重载", "C) 构造函数、析构函数、拷贝构造函数都没有返回类型", "D) 拷贝构造函数的第一个参数是本类型对象的引用"], "answer": "B", "explanation": "析构函数没有形参，一个类中只能定义一个析构函数，绝对不能重载。"}, {"id": "exam23_mcq_16", "type": "mcq", "chapter": 2, "source": "23-24期末真题", "point": "1.13 (@) / 2.1", "stem": "设 int x=10, y=5; 执行语句 if(!x) x+=y++; else x=x-y--; 后，x, y 的值是（ ）。", "options": ["A) x=5, y=4", "B) x=6, y=4", "C) x=15, y=6", "D) x=16, y=6"], "answer": "A", "explanation": "x=10 为真，故 !x 为假，执行 else 分支：x = x - y-- 先用 y 的原值 5 参与减法得 x = 10 - 5 = 5，随后 y 自减变为 4。"}, {"id": "exam23_mcq_17", "type": "mcq", "chapter": 1, "source": "23-24期末真题", "point": "1.4 (*) / 1.9", "stem": "设 char str[] = \"c:\\\\ab_cde\\test\\n\"; str[6]=1/2; 则 sizeof(str) 和 strlen(str) 的值分别是（ ）。", "options": ["A) 15 和 6", "B) 15 和 14", "C) 17 和 6", "D) 18 和 17"], "answer": "A", "explanation": "原串有效字符依次为 c : \\ a b _ c d e \\t e s t \\n，共 14 个字符，加上末尾 '\\0' 使 sizeof(str)=15。整数除法 1/2=0，str[6]=0 相当于写入 '\\0'，strlen 遇到 str[6] 即停止，长度为 6。"}, {"id": "exam23_mcq_18", "type": "mcq", "chapter": 2, "source": "23-24期末真题", "point": "2.8 (*) / 2.10 (@)", "stem": "循环 for(int i=0,x=0; x=1&&i<=5; i++); 的循环体执行次数是（ ）。", "options": ["A) 5", "B) 6", "C) 0", "D) 1"], "answer": "B", "explanation": "&& 优先级高于 =，循环条件等价于 x = (1 && (i <= 5))。i 从 0 到 5 时条件为真（共 6 次），i=6 时 1&&6<=5 为 0，x 被赋为 0 循环结束。故空语句循环体执行 6 次。"}, {"id": "exam23_mcq_20", "type": "mcq", "chapter": 3, "source": "23-24期末真题", "point": "3.9 (@)", "stem": "已知：int m=20; 下列关于引用的定义，正确的是（ ）。", "options": ["A) int &x=m;", "B) int &y=20;", "C) int &z;", "D) float &t=&m;"], "answer": "A", "explanation": "普通非 const 引用必须用同类型的左值变量初始化（A 正确）。B 用常量初始化非 const 引用错；C 未初始化错；D 类型不匹配且右侧取了地址。"}, {"id": "exam24_mcq_15", "type": "mcq", "chapter": 5, "source": "24-25期末真题", "point": "5.4 / 5.7", "stem": "假定 CLS 为一个类，则执行 CLS a(2), b[3], *p[3]; 语句时调用该类构造函数的次数为（ ）。", "options": ["A) 3", "B) 4", "C) 5", "D) 8"], "answer": "B", "explanation": "a(2) 创建 1 个对象调用 1 次；b[3] 创建 3 个对象调用 3 次；*p[3] 是指针数组，只存地址不创建对象，调用 0 次。合计 1 + 3 + 0 = 4 次。"}, {"id": "sample1_mcq_1", "type": "mcq", "chapter": 1, "source": "期末样卷1", "point": "1.1", "stem": "C++ 源程序文件的扩展名是（ ）。", "options": ["A) .C", "B) .CPP", "C) .DLL", "D) .EXE"], "answer": "B", "explanation": "C++ 源程序文件的标准扩展名为 .cpp（.CPP）。"}, {"id": "sample1_mcq_2", "type": "mcq", "chapter": 1, "source": "期末样卷1", "point": "1.2 / 1.4 (*)", "stem": "下列属于 C++ 合法的字符常量是（ ）。", "options": ["A) '\\97'", "B) \"A\"", "C) '\\t'", "D) \"\\0\""], "answer": "C", "explanation": "字符常量用单引号括起，'\\t' 是合法的水平制表符转义字符。B、D 是字符串常量；A 中 \\后跟八进制数字不应含 9。"}, {"id": "sample1_mcq_3", "type": "mcq", "chapter": 3, "source": "期末样卷1", "point": "3.1 (@)", "stem": "设 const int B=6; int a[12]; 则下列错误的是（ ）。", "options": ["A) B+=3;", "B) a[5]=B+3;", "C) int x[B+3];", "D) a[B+3]=25;"], "answer": "A", "explanation": "B 是 const 常变量，初始化后不可修改，故 B+=3 非法。C++ 中 const 整型常量可用于定义数组长度（C 合法）。"}, {"id": "sample1_mcq_4", "type": "mcq", "chapter": 1, "source": "期末样卷1", "point": "1.9", "stem": "a、b 均为 int 型且 b≠0，则表达式 a-a/b*b 的值为（ ）。", "options": ["A) 0", "B) a", "C) a被b除的余数部分", "D) a被b除商的整数部分"], "answer": "C", "explanation": "整数除法 a/b 截断小数部分得到商，乘以 b 再被 a 减去，结果正好等于 a % b（a 被 b 除的余数部分）。"}, {"id": "sample1_mcq_5", "type": "mcq", "chapter": 1, "source": "期末样卷1", "point": "1.8 / 1.11 (@)", "stem": "设 int a=5,b=6,c=7; 则 cout<<((a+b)<c&&b!=c)<<\",\"<<((a+b)<c,b=c); 的输出是（ ）。", "options": ["A) 0,0", "B) 0,7", "C) 1,0", "D) 1,7"], "answer": "B", "explanation": "(a+b)<c 即 11<7 为 0，逻辑与短路结果为 0；逗号表达式 ((a+b)<c, b=c) 取最后一个子表达式 b=c 的值，即 7。输出 0,7。"}, {"id": "sample1_mcq_6", "type": "mcq", "chapter": 1, "source": "期末样卷1", "point": "1.1", "stem": "以下关于编译预处理的叙述中，错误的是（ ）。", "options": ["A) 预处理命令必须以“#”开始", "B) 一条预处理命令行必须独占一行", "C) 一条预处理命令行必须以分号结束", "D) 预处理命令是在正式编译之前先被处理的"], "answer": "C", "explanation": "预处理命令（如 #include、#define）不是 C++ 语句，末尾不能加分号。"}, {"id": "sample1_mcq_7", "type": "mcq", "chapter": 3, "source": "期末样卷1", "point": "1.6 / 3.1", "stem": "设 int 型数据占 4 个字节，若有定义：int x[10]={0,2,4}; 则 sizeof(x) 的值为（ ）。", "options": ["A) 3", "B) 12", "C) 40", "D) 10"], "answer": "C", "explanation": "sizeof(数组名) 返回整个数组占用的总字节数：10 个 int 元素 × 4 字节 = 40 字节，与初始化列表里写了几个数无关。"}, {"id": "sample1_mcq_8", "type": "mcq", "chapter": 4, "source": "期末样卷1", "point": "4.1 / 4.5 / 4.12 (*)", "stem": "下列关于 C++ 函数的叙述中，正确的是（ ）。", "options": ["A) 每个函数至少要有一个形参", "B) 每个函数都必须有返回值", "C) 函数在被调用之前必须先声明", "D) 函数不能自己调用自己"], "answer": "C", "explanation": "C++ 遵循先声明（或定义）后调用的原则（C 正确）。函数可以无形参、返回 void，也可以递归调用自己。"}, {"id": "sample1_mcq_9", "type": "mcq", "chapter": 4, "source": "期末样卷1", "point": "4.14", "stem": "下面有关重载函数的说法中正确的是（ ）。", "options": ["A) 重载函数必须具有不同的返回值类型", "B) 重载函数形参个数必须不同", "C) 重载函数必须有不同的形参表", "D) 重载函数名可以不同"], "answer": "C", "explanation": "函数重载要求函数名相同，且形参表不同（形参个数、类型或顺序至少有一项不同），不能仅靠返回值类型区分。"}, {"id": "sample1_mcq_10", "type": "mcq", "chapter": 3, "source": "期末样卷1", "point": "1.2 / 3.4", "stem": "表达式 strcmp(\"box\",\"boss\") 的值是（ ）。", "options": ["A) 正整数", "B) 负整数", "C) 0", "D) 不确定的数"], "answer": "A", "explanation": "逐字符比较 ASCII 码：前两位 'b','o' 相同，第三位 'x' > 's'，故 strcmp 返回正整数。"}, {"id": "sample1_mcq_11", "type": "mcq", "chapter": 3, "source": "期末样卷1", "point": "3.12 / 3.13 (@)", "stem": "设 int a[3][4],*p=a[0]; 以下不能正确访问数组元素 a[i][j] 的是（ ）。", "options": ["A) *(a+i+j)", "B) *(*(a+i)+j)", "C) *(a[i]+j)", "D) p[4*i+j]"], "answer": "A", "explanation": "a 是行指针，a+i+j 移动的是 (i+j) 整行，解引用 *(a+i+j) 得到的是第 i+j 行的首地址（int*）而不是元素值。"}, {"id": "sample1_mcq_13", "type": "mcq", "chapter": 3, "source": "期末样卷1", "point": "3.8 (@)", "stem": "设 int a=3,*p=&a; 则 *p 的值是（ ）。", "options": ["A) 变量a的地址值", "B) 无意义", "C) 变量p的地址值", "D) 3"], "answer": "D", "explanation": "p 存储变量 a 的地址，对 p 解引用 *p 即访问变量 a 的值，为 3。"}, {"id": "sample1_mcq_14", "type": "mcq", "chapter": 2, "source": "期末样卷1", "point": "2.6 (@)", "stem": "设 int i=5,f=15; 则执行语句 if(i=0) f-=5; 后 i 和 f 的值分别是（ ）。", "options": ["A) 5，15", "B) 5，10", "C) 0，15", "D) 0，10"], "answer": "C", "explanation": "if(i=0) 是赋值表达式，先将 i 赋值为 0，表达式值为 0（假），不执行 f-=5，故 i=0, f=15。"}, {"id": "sample1_mcq_15", "type": "mcq", "chapter": 3, "source": "期末样卷1", "point": "3.14", "stem": "设 int *p; 以下对 new 运算符的正确使用形式是（ ）。", "options": ["A) p=new a[10];", "B) *p=new int[10];", "C) p=new int[10];", "D) p=new int[5]={1,2,3,4,5,6};"], "answer": "C", "explanation": "new 后应跟数据类型 int[10] 并把返回的首地址赋给指针 p，即 p = new int[10];。"}, {"id": "ch6_mcq_1", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.7", "stem": "在 16 位机中，若 C++ 语言 int 类型的数据占 2 个字节，则 unsigned int 类型的数据取值范围是（ ）。", "options": ["A) -32768 ~ +32767", "B) 0 ~ 65536", "C) -256 ~ +256", "D) 0 ~ 512"], "answer": "B", "explanation": "2 字节共 16 位，无符号整型可表示 2^16 = 65536 个数，精确范围为 0 ~ 65535（原书印刷 B 项写作 0~65536，按原题选 B）。"}, {"id": "ch6_mcq_2", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.2 / 1.3", "stem": "下列不属于 C++ 字符型常量的是（ ）。", "options": ["A) '\\n'", "B) '6'", "C) \"A\"", "D) 'A'"], "answer": "C", "explanation": "\"A\" 用双引号括起，是字符串常量（含 'A' 和 '\\0' 共 2 字节），不是字符常量。"}, {"id": "ch6_mcq_3", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.8", "stem": "下列运算符号中优先级别最高的是（ ）。", "options": ["A) ++", "B) ?:", "C) !=", "D) +="], "answer": "A", "explanation": "优先级顺序：单目运算符 ++ > 关系运算符 != > 条件运算符 ?: > 赋值运算符 +=。"}, {"id": "ch6_mcq_4", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.9 / 1.8", "stem": "设有定义 int x,y,z; 若 x、y、z 已赋大于 1 的值，则能正确表示 1/(xyz) 的表达式是（ ）。", "options": ["A) 1/(double)x*y*z", "B) 1/(x*y*z)", "C) 1/x/y/z", "D) 1/double(x*y*z)"], "answer": "D", "explanation": "B、C 为整数除法，结果为 0；A 等价于 (1/(double)x)*y*z；D 先把分母 x*y*z 转为 double 再做浮点除法，正确。"}, {"id": "ch6_mcq_5", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.13 (@) / 1.8", "stem": "设有定义 int a=2,b; 执行 b=2+(a+=a++, a+5, ++a); 后，b 的值是（ ）。", "options": ["A) 7", "B) 10", "C) 12", "D) 8"], "answer": "D", "explanation": "逗号表达式从左到右求值并取最后一个值：a+=a++ 使 a 变为 5（2+2 后再自增 1），a+5 不改变 a，++a 使 a 变为 6，故 b = 2 + 6 = 8。"}, {"id": "ch6_mcq_6", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.8", "stem": "设 a 为整型变量，不能正确表达数学关系 5 < a < 10 的 C++ 表达式是（ ）。", "options": ["A) a==6 || a==7 || a==8 || a==9", "B) a>5 && a<10", "C) 5<a<10", "D) !(a<=5) && !(a>=10)"], "answer": "C", "explanation": "C++ 中 5<a<10 按左结合计算为 (5<a)<10，无论 a 为何值，5<a 的结果只有 0 或 1，恒小于 10，永远为真。"}, {"id": "ch6_mcq_7", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.7 / 1.8", "stem": "设有定义：int a; float b; double i; 则表达式 18+'a'+i*b-a/2 的值的数据类型是（ ）。", "options": ["A) int", "B) float", "C) char", "D) double"], "answer": "D", "explanation": "混合算术运算中结果自动向精度最高的类型提升，表达式中含 double 型变量 i，故最终类型为 double。"}, {"id": "ch6_mcq_8", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.10 / 1.8", "stem": "设有定义：int i=8,a,b; double x=1.34,y=5.3; 符合 C++ 语法的是（ ）。", "options": ["A) a+=a-=(a=3)*(b=4);", "B) x%5;", "C) a=a*3=2;", "D) y=float(i)++;"], "answer": "A", "explanation": "B 错：求余 % 要求两侧均为整数；C 错：a*3 不是左值不能被赋值；D 错：强制类型转换结果是右值不能自增；A 复合赋值从右到左均合法。"}, {"id": "ch6_mcq_9", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.8", "stem": "如果 a=1,b=2,c=3,d=4，则表达式 a>b? a:c<d? c:d 的结果是（ ）。", "options": ["A) 1", "B) 2", "C) 3", "D) 4"], "answer": "C", "explanation": "条件运算符 ?: 为右结合，等价于 a>b ? a : (c<d ? c : d)。a>b 为假，算右侧 c<d（3<4）为真，取 c 的值 3。"}, {"id": "ch6_mcq_10", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.9 / 1.10", "stem": "设 x 为整型变量，不满足“当 x 为偶数时值为真，x 为奇数时值为假”的表达式是（ ）。", "options": ["A) x%2==0", "B) x/2==0", "C) (x/2*2-x)==0", "D) !(x%2)"], "answer": "B", "explanation": "当 x=4（偶数）时，x/2==2 != 0 为假；当 x=1（奇数）时，x/2==0 为真，完全不符合奇偶判断。"}, {"id": "ch6_mcq_11", "type": "mcq", "chapter": 3, "source": "习题集第6章", "point": "3.9 (@)", "stem": "设有定义：int a=10; 以下说明引用的形式中，正确的是（ ）。", "options": ["A) int &x=a;", "B) int &y=10;", "C) int &s=&a;", "D) float &t=a;"], "answer": "A", "explanation": "普通引用必须绑定同类型的变量，A 正确。B 绑定常量错；C 绑定地址错；D 类型不同错。"}, {"id": "ch6_mcq_12", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.13 (@) / 1.8", "stem": "设有定义：int a,b,c; a=b=c=5; 则表达式 a*=--b-c--; 的值是（ ）。", "options": ["A) 15", "B) -5", "C) -10", "D) 20"], "answer": "B", "explanation": "--b 先自减为 4，c-- 先用原值 5 参与减法（之后 c 变 4），右侧 4 - 5 = -1，于是 a *= -1 得 5 * (-1) = -5。"}, {"id": "ch6_mcq_13", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.2 / 1.8", "stem": "设 char ch1='A', ch2='a'; 表达式 ch2==ch1+32 ? ch1 : ch1+32 的值是（ ）。", "options": ["A) 0", "B) 1", "C) 'a'", "D) 'A'"], "answer": "D", "explanation": "'A'(65)+32 = 97 = 'a'，条件为真，取冒号前的 ch1（值为 'A'，注：在 ?: 中由于另一支 ch1+32 为 int，其数值为 65 即 'A'）。"}, {"id": "ch6_mcq_14", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.11 (@)", "stem": "设有定义：int a=0,b=5,c; 执行语句 c=(a=b)||++a&&b++ 后，a、b、c 的值分别是（ ）。", "options": ["A) 5,5,1", "B) 4,6,1", "C) 1,6,1", "D) 1,5,0"], "answer": "A", "explanation": "|| 左侧 (a=b) 将 a 赋为 5（非 0 为真），触发逻辑短路，右侧 ++a&&b++ 完全不执行！故 a=5, b=5, c=1。"}, {"id": "ch6_mcq_16", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.2", "stem": "设有定义 int n; 执行 n='f'-'a' 后，n 的值是（ ）。", "options": ["A) f", "B) a", "C) 5", "D) 6"], "answer": "C", "explanation": "小写字母 ASCII 码连续排列，'f' - 'a' = 102 - 97 = 5。"}, {"id": "ch6_mcq_17", "type": "mcq", "chapter": 3, "source": "习题集第6章", "point": "3.4 / 1.3", "stem": "以下字符串初始化中不正确的是（ ）。", "options": ["A) char str[]=\"abcdefg\";", "B) char str[5]=\"abcdefg\";", "C) char str[5]={2,4,6,8,10};", "D) char str[5]={'1','3','5','7','9'};"], "answer": "B", "explanation": "\"abcdefg\" 需要 8 字节（含 '\\0'），char str[5] 长度不够，初始化非法。"}, {"id": "ch6_mcq_18", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.11 (@) / 1.8", "stem": "设有说明语句：int x=1,y=3,z=5; 则下面表达式中值为 0 的是（ ）。", "options": ["A) 'x'&&'z'", "B) (!y!=1)&&(!z==0)", "C) (x<y)&&--x||!z", "D) x||y-3&&z-5"], "answer": "C", "explanation": "C 中 x<y 为真，接着计算 --x 得 0（假），故 (x<y)&&--x 为 0；|| 右侧 !z 即 !5 为 0，整体值为 0。"}, {"id": "ch6_mcq_19", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.3 / 1.4 (*)", "stem": "在 C++ 中，字符串 \"c:\\\\dos\\\\ex.txt\" 的存储长度是（ ）。", "options": ["A) 15", "B) 13", "C) 14", "D) 12"], "answer": "C", "explanation": "两个 \\\\ 各算 1 个字符，有效字符共 13 个（c : \\ d o s \\ e x . t x t），加上末尾结束符 '\\0'，存储长度为 14 字节。"}, {"id": "ch6_mcq_20", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.8", "stem": "下列 C++ 语言表达式中，与逻辑判断 x > 3 且 x <= 10 对应的是（ ）。", "options": ["A) x>3 & x<=10", "B) x>3 && x<=10", "C) x>3 || x<=10", "D) 3<x<=10"], "answer": "B", "explanation": "逻辑“且”必须使用逻辑与运算符 &&，即 x>3 && x<=10。"}, {"id": "ch6_mcq_21", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.11 (@)", "stem": "设有变量定义语句：int a=1,b=2,c=3,d=4,m=2,n=2; 则执行表达式 (m=a>b)&&(n=c>d) 后，n 的值是（ ）。", "options": ["A) 0", "B) 1", "C) 2", "D) 3"], "answer": "C", "explanation": "左侧 m = (a>b) 即 m = (1>2) = 0（假），&& 发生短路，右侧 (n=c>d) 根本不执行，故 n 保持原值 2。"}, {"id": "ch6_mcq_22", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.8 / 1.9 / 1.10", "stem": "设 x、y、z 和 k 都是 int 型变量，则执行表达式 x=(y=4, z=15/y, k=32%z) 后，x 的值是（ ）。", "options": ["A) 0", "B) 2", "C) 4", "D) 8"], "answer": "B", "explanation": "y=4；整数除法 z=15/4=3；求余 k=32%3=2；逗号表达式取最后一个值 2 赋给 x。"}, {"id": "ch6_mcq_23", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.8 / 1.11 (@)", "stem": "若定义 int x=4,y=10; 则下列表达式中值为假(0)的是（ ）。", "options": ["A) (x>3)&&(y<20)", "B) (x>=4)||(y<10)", "C) (x>2)&&(x<4)||(y>15)&&(y<=40)", "D) x&&y"], "answer": "C", "explanation": "C 中 (x>2)&&(x<4) 为 1&&0=0；(y>15)&&(y<=40) 为 0&&1=0；0||0 结果为 0。"}, {"id": "ch6_mcq_24", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.8 / 1.10", "stem": "设 int m=19, n=4; 执行赋值运算 m%=n+1 后，m 的值为（ ）。", "options": ["A) 1", "B) 5", "C) 3", "D) 4"], "answer": "D", "explanation": "复合赋值右侧整体先算：m %= (n+1) 即 m = 19 % 5 = 4。"}, {"id": "ch6_mcq_25", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.12 (*) / 1.13 (@)", "stem": "设已定义 int x=5,y=3; 表达式 (x=10) && (y=x++) 及变量 x、y 的值是（ ）。", "options": ["A) 0  10  5", "B) 1  5  3", "C) 1  11  10", "D) 1  10  10"], "answer": "C", "explanation": "(x=10) 将 x 改为 10（真），继续算右侧 y=x++：先将 10 赋给 y（y=10，真），随后 x 自增变为 11；整个逻辑与表达式值为 1。"}, {"id": "ch6_mcq_26", "type": "mcq", "chapter": 1, "source": "习题集第6章", "point": "1.6", "stem": "sizeof(double) 是一个（ ）表达式。", "options": ["A) 双精度", "B) 整型", "C) 不合法", "D) 函数调用"], "answer": "B", "explanation": "sizeof 运算符的结果是表示字节数的无符号整数（size_t），因此是整型表达式，不是函数调用。"}, {"id": "ch8_mcq_1", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.10 / 3.11", "stem": "若有定义 int a[10], *p=a, *q=p, x; 则对数组中元素 a[4] 的不正确引用是（ ）。", "options": ["A) *(a+4)", "B) *(q+4)", "C) *(&a[0]+4)", "D) a+=4, x=*a;"], "answer": "D", "explanation": "数组名 a 是地址常量，不能进行自增或赋值运算（a+=4 非法）。"}, {"id": "ch8_mcq_2", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.11 / 3.2 (*)", "stem": "设有以下定义：char s[20]=\"programming\", *ps=s; 则值不为 'a' 的是（ ）。", "options": ["A) ps+5", "B) ps[5]", "C) s[5]", "D) ps+=5, *ps"], "answer": "A", "explanation": "ps+5 是指向字符 'a' 的地址（char* 指针），没有解引用，值不是字符 'a'。"}, {"id": "ch8_mcq_3", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.7 / 3.8 (@)", "stem": "设 p1 和 p2 是指向同一个一维 int 型数组的指针，k 为 int 类型的变量，以下不能正确执行的语句是（ ）。", "options": ["A) p1=k", "B) p2=p1", "C) k=*p1*(*p2)", "D) k=*p1+*p2"], "answer": "A", "explanation": "不能把一个普通的 int 整数变量 k 直接赋值给 int* 类型的指针 p1（除字面量 0/NULL 外）。"}, {"id": "ch8_mcq_4", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "1.5 (@) / 3.4", "stem": "设有定义 char str[]=\"abcdefg\"; 执行 str[3]=0 后，strlen(str) 的值是（ ）。", "options": ["A) 3", "B) 4", "C) 7", "D) 8"], "answer": "A", "explanation": "str[3]=0 等价于写入 '\\0'，字符串被截断为 \"abc\"，有效长度为 3。"}, {"id": "ch8_mcq_5", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.4 / 3.10", "stem": "以下字符串赋值中不正确的是（ ）。", "options": ["A) char str[]=\"abcdefg\";", "B) char str[80]; str=\"abcdefg\";", "C) char *pstr=\"abcdefg\";", "D) char *pstr=NULL; pstr=\"abcdefg\";"], "answer": "B", "explanation": "字符数组名 str 是常量地址，定义之后不能再用 = 直接整体赋值字符串，应使用 strcpy。"}, {"id": "ch8_mcq_6", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.12", "stem": "若有定义 int i=2,j=3,a[3][4]={1,2,3,4,5,6,7,8,9,10,11,12}, *p=a[0]; 则对元素 a[i][j] 值的正确引用是（ ）。", "options": ["A) *((p+i)+j)", "B) *((a+i)+j)", "C) *(a[i]+j)", "D) *p[i][j]"], "answer": "C", "explanation": "a[i] 是第 i 行一维数组名（int*），a[i]+j 指向 a[i][j]，解引用 *(a[i]+j) 即得元素值。"}, {"id": "ch8_mcq_7", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.12 / 3.13", "stem": "若有定义 int i=3,j=2,a[5][4], *p[5]={a[0],a[1],a[2],a[3],a[4]}; 对数组元素 a[i][j] 值的正确引用是（ ）。", "options": ["A) p[i][j]", "B) *(p[i]+j)", "C) *(p+i)+j", "D) *(*p[i]+j)"], "answer": "B", "explanation": "p[i] 存放第 i 行首地址 a[i]，故 *(p[i]+j) 等价于 a[i][j]（注：A 项 p[i][j] 在 C++ 中同样合法，原书标准答案给的是 B）。"}, {"id": "ch8_mcq_8", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.7 / 3.8 (@)", "stem": "以下指针用法中错误的是（ ）。", "options": ["A) int i; int *ptr=&i;", "B) int i=0,j=1; int *ptr=&i; *ptr=j;", "C) int *ptr=5;", "D) int i, *ptr=&i; *ptr=5;"], "answer": "C", "explanation": "定义指针时 int *ptr=5 试图把整数 5 当成内存地址初始化给指针，编译报错；而 D 是先让 ptr 指向 i 再赋值 *ptr=5，合法。"}, {"id": "ch8_mcq_9", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.14", "stem": "设有说明 float *px; 执行 px = new float 后的作用是（ ）。", "options": ["A) 给指针 px 一个新的地址，以存放一个实型数", "B) 将一个 float 型的数放 px 中", "C) 动态申请一块 float 类型的存储空间，将分配的空间首地址给 px", "D) 使 px 指向一个存放实型数的链表"], "answer": "C", "explanation": "new float 在堆区动态分配一个 float 空间并将其首地址赋给指针 px（注：原书答案表印 A，但 C 的表述最准确严谨）。"}, {"id": "ch8_mcq_10", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.7 / 3.8 (@)", "stem": "以下语句正确的是（ ）。", "options": ["A) const char *m1=\"book\"; m1=\"pen\";", "B) char *const m1=\"book\"; m1=\"pen\";", "C) const char *m1=\"book\"; *m1=\"pen\";", "D) char *const m1=\"book\",m2; m1=&m2;"], "answer": "A", "explanation": "const char *m1 是指向常量的指针，不能改所指内容但可以修改指针本身的指向（A 正确）；char *const m1 是指针常量，不能改指向（B、D 错）。"}, {"id": "ch8_mcq_11", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.14", "stem": "用 new 运算符创建一维数组的正确形式是（ ）。", "options": ["A) int *p=new a[10];", "B) int *p=new float[10];", "C) int *p=new int[10];", "D) int *p=new int[5]={1,2,3,4,5,6};"], "answer": "C", "explanation": "C++ 语法要求两侧类型一致，int *p = new int[10]; 正确（注：原书答案表错印为 B，但 float* 不能赋给 int*，正确答案必为 C）。"}, {"id": "ch8_mcq_12", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "1.6 / 3.1", "stem": "设有定义 double array[10]; 表达式 sizeof(array)/sizeof(array[0]) 的结果是（ ）。", "options": ["A) array 数组首地址", "B) array 数组中元素个数", "C) array 数组中每个元素所占的字节数", "D) array 数组占的总字节数"], "answer": "B", "explanation": "数组总字节数除以单个元素字节数，结果正是数组元素的个数（10）。"}, {"id": "ch8_mcq_13", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.14 / 3.15 (*)", "stem": "在使用以下 new 和 delete 运算符中，错误的是（ ）。", "options": ["A) char *p=new char[10]; delete []p;", "B) char *p=new char[5]; delete []p; p=new char[10]; delete []p;", "C) char *p=new char; delete p;", "D) char *p=new int[10]; delete p;"], "answer": "D", "explanation": "D 中存在两处错误：int* 不能赋给 char*，且用 new[] 申请的数组应配对使用 delete[] 释放。"}, {"id": "ch8_mcq_14", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.5 / 3.6", "stem": "设有定义：char str[100]; 当执行 cin>>str; 时，从键盘输入：\"C++ programming windows\"（不包括双引号），则 str 中的内容是（ ）。", "options": ["A) C++", "B) C++ programming", "C) windows", "D) C++ programming windows"], "answer": "A", "explanation": "cin >> str 遇到空白字符（空格、回车、制表符）即停止读取，所以只读入第一个词 \"C++\"。"}, {"id": "ch8_mcq_15", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.4 / 3.10", "stem": "设有说明语句：char a[20], *p=a; 下面赋值运算中正确的是（ ）。", "options": ["A) a=\"abcd\"", "B) *p=\"abcd\"", "C) p=\"abcd\"", "D) a[1]=\"abcd\""], "answer": "C", "explanation": "p 是 char* 指针变量，可以重新指向字符串字面量 \"abcd\" 的首地址；数组名 a 不能被赋值，*p 和 a[1] 是单个 char 也不能赋字符串。"}, {"id": "ch8_mcq_16", "type": "mcq", "chapter": 1, "source": "习题集第8章", "point": "1.4 (*) / 3.4", "stem": "若定义 char ch[]=\"\\\\\\byby!\"; 则数组 ch 的大小是（ ）。", "options": ["A) 5", "B) 6", "C) 7", "D) 8"], "answer": "D", "explanation": "原书字符串含转义 \\\\ (1)、\\b (1)、y (1)、b (1)、y (1)、! (1) 共 6 个有效字符 + '\\0' = 7（注：若原书题面为 \\\\byby! 则含 7 字节，原书答案表为 B 即 6，此处以实际转义数理为准提醒注意转义规则）。"}, {"id": "ch8_mcq_17", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.8 (@)", "stem": "设 int n=100, *p=&n; 下面等价的是（ ）。", "options": ["A) n 和 &p", "B) n 和 [p]", "C) n 和 p", "D) *p 和 n"], "answer": "D", "explanation": "p 指向 n，解引用 *p 与变量 n 完全等价。"}, {"id": "ch8_mcq_18", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "1.3 / 3.4", "stem": "设有定义：char str[]=\"abcdefghij\"; 执行语句 str[4]='\\0'; 后，strlen(str) 的值为（ ）。", "options": ["A) 4", "B) 5", "C) 10", "D) 11"], "answer": "A", "explanation": "下标 4 处放入结束符 '\\0'，有效字符剩下下标 0~3 共 4 个字符（\"abcd\"）。"}, {"id": "ch8_mcq_19", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.6", "stem": "设有定义 char str[]=\"abcde\"; 则下列语句中能正确输出字符串的是（ ）。", "options": ["A) cout<<str[];", "B) cout<<str;", "C) cout<<&str;", "D) cout<<str[0];"], "answer": "B", "explanation": "cout 输出字符数组字符串只需给出首地址（数组名 str）；&str 会输出地址值，str[0] 只输出首字符 'a'。"}, {"id": "ch8_mcq_20", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.10", "stem": "一维数组的数组名是一个符号常量，其值是（ ）。", "options": ["A) 该数组的长度", "B) 该数组首元素的值", "C) 该数组首元素的地址", "D) 该数组所占存储单元数"], "answer": "C", "explanation": "一维数组名的实质是该数组首个元素的内存地址（&a[0]）。"}, {"id": "ch8_mcq_21", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.2 (*)", "stem": "已知 double x[10], m=4; int n=3; 以下表达式中正确的是（ ）。", "options": ["A) x[n+7]=6", "B) x[m]=3.4", "C) x[2.5]=2.5", "D) x[10-n]=1.5"], "answer": "D", "explanation": "x 下标范围为 0~9 且必须为整型。A 下标 10 越界；B 中 m 是 double 型不能做下标；C 中 2.5 非整型；D 中 10-3=7 合法。"}, {"id": "ch8_mcq_22", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.7 / 3.14", "stem": "设 int a, *p=&a; double b, *q; 则以下语句中正确的是（ ）。", "options": ["A) p=&b;", "B) q=p;", "C) p=NULL;", "D) q=new int;"], "answer": "C", "explanation": "A、B、D 均把不同类型指针混用（int* 与 double* 不可直接赋值）；任何指针都可以赋空指针 NULL（C 正确）。"}, {"id": "ch8_mcq_23", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.2 (*)", "stem": "在 C++ 语言中，数组元素的下标（ ）。", "options": ["A) 只能是整型常量", "B) 只能是整型表达式", "C) 可以是整型常量或整型表达式", "D) 可以是任何类型的表达式"], "answer": "C", "explanation": "声明数组长度时需常量，但访问数组元素时下标可以是任意整型常量或整型表达式。"}, {"id": "ch8_mcq_24", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.11", "stem": "设 int a[]={1,2,3,4,5,6,7,8,9,0}, *p=a, i(4); 则（ ）是对数组元素值的错误引用。", "options": ["A) *(a+i)", "B) a[p-a]", "C) p+i", "D) *(&a[i])"], "answer": "C", "explanation": "p+i 是指向元素 a[i] 的地址（指针），未解引用，不是数组元素的值。"}, {"id": "ch8_mcq_25", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "3.3 / 3.12", "stem": "以下定义二维数组的语句中错误的是（ ）。", "options": ["A) int a[][2]={{1},{2,3}};", "B) int a[2][3]={1,2,3,4,5,6};", "C) int a[2][3]={1};", "D) int a[2][]={{1},{2}};"], "answer": "D", "explanation": "二维数组声明并初始化时，只能省略第一维（行数），绝对不能省略第二维（列数）。"}, {"id": "ch8_mcq_26", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "1.6 / 3.1", "stem": "设 int 型数据占 4 个字节，若有定义：int x[10]={0,2,4}; 则 sizeof(x) 的值为（ ）。", "options": ["A) 3", "B) 12", "C) 40", "D) 10"], "answer": "C", "explanation": "sizeof(x) 计算整个数组 10 个 int 的总字节数：10 × 4 = 40。"}, {"id": "ch8_mcq_27", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "1.4 (*) / 1.5 (@)", "stem": "设 char str[]=\"c:\\\\ab_cd\\test\\n\"; str[6]=0; 则 sizeof(str) 和 strlen(str) 的值分别是（ ）。", "options": ["A) 17 和 16", "B) 17 和 7", "C) 14 和 13", "D) 14 和 6"], "answer": "D", "explanation": "有效字符为 c : \\ a b _ c d \\t e s t \\n 共 13 个，加 '\\0' 后 sizeof(str)=14；str[6]=0 截断后 strlen(str)=6。"}, {"id": "ch8_mcq_28", "type": "mcq", "chapter": 3, "source": "习题集第8章", "point": "1.13 (@) / 3.11", "stem": "已知：int a[]={1,2,3,4,5,6}, *p=a; 下面语句执行后输出 *p 值为 5 的是（ ）。", "options": ["A) p+=3; *(p++);", "B) p+=5; *p++;", "C) p+=4; *++p;", "D) p+=4; ++*p;"], "answer": "A", "explanation": "A 中 p+=3 使 p 指向 a[3](4)，再执行 *(p++) 后 p 指向 a[4](5)，之后输出 *p 为 5。B、C 均越过 5；D 使 a[4] 变为 6。"}, {"id": "ch9_mcq_23", "type": "mcq", "chapter": 4, "source": "习题集第9章", "point": "4.13", "stem": "设函数原型为：void test(int a, int b=7, char *s=\"*\"); 以下函数调用中，不合法的是（ ）。", "options": ["A) test(5);", "B) test(5,8);", "C) test(6,\"#\");", "D) test(0,0,\"@\");"], "answer": "C", "explanation": "实参按从左向右依次匹配形参，C 中第二个实参 \"#\" 为字符串指针，无法匹配 int b，不能跳过中间的默认参数。"}, {"id": "ch9_mcq_24", "type": "mcq", "chapter": 4, "source": "习题集第9章", "point": "4.2", "stem": "设函数返回值为 int 型，变量 z 为 float 型，该函数体内的返回语句为 return(z); 则该函数返回值的类型是（ ）。", "options": ["A) int 型", "B) float 型", "C) double 型", "D) 不确定"], "answer": "A", "explanation": "函数返回值的最终类型由函数头声明的返回类型决定，return(z) 会自动将 float 转为 int 返回（注：原书答案表错印 D，C++ 标准规则必为 A）。"}, {"id": "ch10_mcq_1", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.3", "stem": "在声明类时，关键字 private、public 和 protected 出现（ ）。", "options": ["A) 至少一次", "B) 至多一次", "C) public 至少一次", "D) 任意次数"], "answer": "D", "explanation": "类定义中访问权限限定符可以按任意顺序出现任意次数（包括 0 次，缺省为 private）。"}, {"id": "ch10_mcq_2", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.2", "stem": "面向对象程序设计将数据和（ ）封装在一起，作为一个相互依存不可分割的整体来处理。", "options": ["A) 对数据的操作", "B) 信息", "C) 数组", "D) 数据抽象"], "answer": "A", "explanation": "类的封装本质上是把数据（数据成员）和对数据的操作（成员函数）封装为一个整体。"}, {"id": "ch10_mcq_3", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.6 / 5.7", "stem": "下列说法中错误的是（ ）。", "options": ["A) 构造函数没有类型", "B) 创建对象时构造函数被自动调用", "C) 在一个类中，只能定义一个构造函数", "D) 构造函数的函数名与类同名"], "answer": "C", "explanation": "一个类中可以重载定义多个参数表不同的构造函数。"}, {"id": "ch10_mcq_4", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.3 / 5.5 (@)", "stem": "以下叙述中不正确的是（ ）。", "options": ["A) 类中的数据成员可以是私有或公有的，而类中的成员函数必须是公有的", "B) 拷贝构造函数的作用是使用一个已经存在的对象去初始化一个新的同类的对象", "C) 类中的构造函数可以重载，而析构函数不能重载", "D) 构造函数和析构函数都不能有任何返回类型"], "answer": "A", "explanation": "类中的成员函数也可以声明为 private 或 protected（例如内部辅助函数），不一定必须是公有的。"}, {"id": "ch10_mcq_5", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.2", "stem": "下列（ ）不是类的成员函数。", "options": ["A) 构造函数", "B) 析构函数", "C) 友元函数", "D) 拷贝构造函数"], "answer": "C", "explanation": "友元函数定义在类外，只是被类授予访问私有成员的权限，它本身不是该类的成员函数，也没有 this 指针。"}, {"id": "ch10_mcq_6", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.8", "stem": "通常拷贝初始化构造函数的参数是（ ）。", "options": ["A) 某个对象名", "B) 某个对象的成员名", "C) 某个对象的引用名", "D) 某个对象的指针名"], "answer": "C", "explanation": "拷贝构造函数必须以本类对象的引用作为第一个参数（否则按值传参会引发无限递归调用拷贝构造）。"}, {"id": "ch10_mcq_7", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.8", "stem": "类 Mclass 的拷贝初始化构造函数的原型声明是（ ）。", "options": ["A) Mclass();", "B) Mclass(Mclass);", "C) Mclass(Mclass *);", "D) Mclass(Mclass&);"], "answer": "D", "explanation": "拷贝构造函数原型为 Mclass(const Mclass&); 或 Mclass(Mclass&);。"}, {"id": "ch10_mcq_8", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.13", "stem": "下列对析构函数的描述中，正确的是（ ）。", "options": ["A) 一个类中只能定义一个析构函数", "B) 析构函数名后的 () 可以省略", "C) 析构函数的定义只能在类体内", "D) 析构函数可以有一个或多个参数"], "answer": "A", "explanation": "析构函数无参数、不可重载，一个类只能定义一个；可以在类外通过 类名::~类名() 定义。"}, {"id": "ch10_mcq_9", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.13", "stem": "以下对析构函数描述中，正确的是（ ）。", "options": ["A) 析构函数返回类型应是 void", "B) 函数体内不能有循环语句", "C) 无形参，也不能重载", "D) 函数体内必须有 delete 语句"], "answer": "C", "explanation": "析构函数没有返回类型（不能写 void）、无形参、不能重载。"}, {"id": "ch10_mcq_10", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.2", "stem": "以下关于成员函数的叙述中，不正确的是（ ）。", "options": ["A) 成员函数一定是内联函数", "B) 成员函数可以重载", "C) 成员函数的参数可以设置默认值", "D) 成员函数可以是另一个类的友元函数"], "answer": "A", "explanation": "在类外定义的成员函数（未加 inline）默认不是内联函数；只有类体内直接定义的简单成员函数才默认内联。"}, {"id": "ch10_mcq_11", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.1 / 4.16", "stem": "在面向对象的程序设计中，作用域符 (::) 的功能是（ ）。", "options": ["A) 标识作用域的级别", "B) 指出作用域的大小", "C) 定义作用域的大小", "D) 标识某个成员函数是属于哪个类的"], "answer": "D", "explanation": "在类外定义成员函数时，通过 类名::函数名 指明该成员函数属于哪个类。"}, {"id": "ch10_mcq_12", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.2", "stem": "静态成员函数一定没有（ ）。", "options": ["A) 返回类型", "B) 返回值", "C) this 指针", "D) 局部变量"], "answer": "C", "explanation": "静态成员函数属于整个类而非某个具体对象，因此没有隐含的 this 指针。"}, {"id": "ch10_mcq_13", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.2", "stem": "设 fun1() 和 fun2() 是同一类中的两个成员函数，但 fun1() 不能直接调用 fun2()，这说明（ ）。", "options": ["A) fun1() 是静态函数，fun2() 不是静态函数", "B) fun1() 不是静态函数，fun2() 是静态函数", "C) fun1() 和 fun2() 都是静态函数", "D) fun1() 和 fun2() 都不是静态函数"], "answer": "A", "explanation": "静态成员函数没有 this 指针，不能直接调用同一个类的非静态成员函数；反之非静态成员函数可以调用静态成员函数。"}, {"id": "ch10_mcq_14", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.5 (@)", "stem": "如果一个函数被说明为一个类的友元，则（ ）。", "options": ["A) 该类可以使用该函数的局部变量", "B) 该函数可以使用该类中成员函数的局部变量", "C) 该函数可以直接使用该类的私有成员", "D) 该函数可以通过对象使用该类的任意成员"], "answer": "D", "explanation": "友元函数没有 this 指针，不能直接裸写私有成员名，必须通过对象名（或对象指针/引用）访问该类的任意成员（含 private）。"}, {"id": "ch10_mcq_15", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.5 (@)", "stem": "关于类的静态数据成员和静态成员函数，以下不正确的叙述是（ ）。", "options": ["A) 类外可以直接引用类的静态数据成员和静态成员函数", "B) 类的静态数据成员不能在类的构造函数中初始化", "C) 类的其他函数可以调用类的静态成员函数", "D) 类的静态数据成员被类的所有对象共享"], "answer": "A", "explanation": "类外只有当静态成员为 public 权限时才能通过 类名::成员 访问；若为 private 静态成员，类外不能直接引用。"}, {"id": "ch10_mcq_17", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.1 / 5.4", "stem": "以下关于类和对象叙述正确的是（ ）。", "options": ["A) 一个类只能有一个对象", "B) 一个对象可以属于几个不同的类", "C) 对象是类的一个具体实例", "D) 一个类中可以有本类的对象"], "answer": "C", "explanation": "类是抽象类型，对象是类的具体实例（C 正确）。类中不能包含本类对象本身（会导致无限递归大小），但可以包含本类指针或引用。"}, {"id": "ch10_mcq_18", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.15", "stem": "在对象生存期结束时由系统自动调用的函数是（ ）。", "options": ["A) 构造函数", "B) 成员函数", "C) 析构函数", "D) 虚函数"], "answer": "C", "explanation": "对象离开作用域或被 delete 时，系统自动调用析构函数进行清理。"}, {"id": "ch10_mcq_19", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.5 (@)", "stem": "下面关于友元函数的说法中，正确的是（ ）。", "options": ["A) 友元函数是本类的一个成员函数", "B) 友元函数可以通过对象访问本类的所有成员", "C) 友元函数有 this 指针", "D) 友元函数可以直接访问本类的所有成员"], "answer": "B", "explanation": "友元函数不是成员函数，没有 this 指针，必须借助对象访问类的所有（含 private）成员。"}, {"id": "ch10_mcq_20", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.4 / 5.7", "stem": "假定 AB 为一个类，则执行 \"AB a(4), b[5], *p[2];\" 语句时，自动调用该类构造函数的次数为（ ）。", "options": ["A) 6", "B) 7", "C) 9", "D) 11"], "answer": "A", "explanation": "a(4) 调 1 次，b[5] 调 5 次，*p[2] 是指针数组调 0 次，共计 1 + 5 + 0 = 6 次。"}, {"id": "ch10_mcq_21", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.6 / 5.7", "stem": "若一个类的构造函数为 Node(int a, int b) { x=a; y=x*b; }，则执行语句 Node obj(5,6); 后，对象的成员 x 和 y 的值分别是（ ）。", "options": ["A) 5 和 6", "B) 6 和 5", "C) 30 和 5", "D) 5 和 30"], "answer": "D", "explanation": "a=5, b=6，依次执行 x = 5，y = 5 * 6 = 30。"}, {"id": "ch10_mcq_22", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.3", "stem": "以下关键字不能用来声明类成员的访问权限的是（ ）。", "options": ["A) public", "B) private", "C) protected", "D) static"], "answer": "D", "explanation": "访问权限限定符只有 public、private、protected，static 是存储类别/静态成员修饰符。"}, {"id": "ch10_mcq_23", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.4", "stem": "设 x 为类的数据成员，在类的非静态成员函数中对 x 的非法访问方式是（ ）。", "options": ["A) (*this).x", "B) (*this)->x", "C) x", "D) this->x"], "answer": "B", "explanation": "this 是指针，*this 是对象本身，访问对象的成员必须用点运算符 .，不能用箭头 ->。"}, {"id": "ch10_mcq_24", "type": "mcq", "chapter": 5, "source": "习题集第10章", "point": "5.2", "stem": "静态数据成员的初始化必须在（ ）。", "options": ["A) 类内", "B) 类外", "C) 构造函数内", "D) 静态成员函数内"], "answer": "B", "explanation": "类的非 const 静态数据成员必须在类外单独进行定义和初始化（如 int MyClass::sum = 0;）。"}, {"id": "mock_tf_1", "type": "tf", "chapter": 1, "source": "考纲模拟卷", "point": "1.5 (@)", "stem": "字符 '0' 和转义字符 '\\0' 在内存中都占 1 个字节，且它们的 ASCII 码值均为 0。", "answer": "F", "explanation": "错误（×）。两者都占 1 字节，但 '\\0' 的 ASCII 码是 0，而数字字符 '0' 的 ASCII 码是 48。"}, {"id": "mock_tf_2", "type": "tf", "chapter": 2, "source": "考纲模拟卷", "point": "2.7", "stem": "在 switch 语句中，default 分支不一定必须放在所有 case 分支的最后面。", "answer": "T", "explanation": "正确（√）。default 可以放在 switch 语句块中的任意位置，但若不在最后，需注意是否加 break 以防穿透。"}, {"id": "mock_tf_3", "type": "tf", "chapter": 3, "source": "考纲模拟卷", "point": "3.3 / 3.12", "stem": "定义二维数组并初始化时（如 int a[][3] = {1, 2, 3, 4};），可以省略第一维的长度，此时系统会自动确定该数组共有 2 行。", "answer": "T", "explanation": "正确（√）。每行 3 列，4 个初值需要 2 行存放（第 2 行后两个元素自动补 0）。"}, {"id": "mock_tf_4", "type": "tf", "chapter": 4, "source": "考纲模拟卷", "point": "4.13", "stem": "在声明带默认参数的函数时，默认参数必须从左向右连续设置。", "answer": "F", "explanation": "错误（×）。带默认值的参数必须从右向左连续设置（全部列在形参表最右边）。"}, {"id": "mock_tf_5", "type": "tf", "chapter": 5, "source": "考纲模拟卷", "point": "5.6", "stem": "类的构造函数可以声明为 private（私有）的，且一个类中可以定义多个重载的构造函数。", "answer": "T", "explanation": "正确（√）。构造函数既可以设为私有（控制外部创建对象），也可以通过不同参数表重载。"}, {"id": "mock_tf_6", "type": "tf", "chapter": 5, "source": "考纲模拟卷", "point": "5.2", "stem": "类的静态成员函数内部可以直接调用该类的非静态成员函数。", "answer": "F", "explanation": "错误（×）。静态成员函数没有 this 指针，不能直接调用非静态成员函数或访问非静态数据成员。"}, {"id": "exam23_out_1", "type": "output", "chapter": 4, "source": "23-24期末真题", "point": "4.9 (@) / 4.13 / 4.19 (@)", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nint funA(int &x, int y=5){\n    x--;\n    static int s=0;\n    s=s+x+y;\n    return s;\n}\nint main(){\n    int b=5;\n    int temp = funA(b);\n    cout << temp << endl;\n    cout << funA(b,temp) << endl;\n    cout << b << endl;\n}", "answer": "9\n21\n3", "explanation": "第一次 funA(b)：x 引用 b，b 减为 4，y 取默认 5，static s = 0+4+5 = 9，返回 temp=9。第二次 funA(b, 9)：b 减为 3，s 保留上次值 9，s = 9+3+9 = 21。最后输出 b 为 3。"}, {"id": "exam23_out_2", "type": "output", "chapter": 4, "source": "23-24期末真题", "point": "4.12 (*)", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nint funB(int n)\n{\n    if(n>0)\n        n+= funB(n-1);\n    return n;\n}\nint main()\n{\n    int a=4;\n    cout<<funB(a)<<endl;\n}", "answer": "10", "explanation": "递归求和：funB(4) = 4 + funB(3) = 4 + 3 + 2 + 1 + 0 = 10。"}, {"id": "exam23_out_3", "type": "output", "chapter": 2, "source": "23-24期末真题", "point": "2.7", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nint main(){\n    for (char ch = 'A' ; ch <'F'; ++ch)\n        switch(ch){\n        case 'B':\n            cout << ch;\n        case 'C':\n            cout << 'C' << endl; break;\n        case 'D':\n            cout << ch << endl; break;\n        default:\n            cout << ch;\n        case 'E':\n            cout << ch << endl;\n        }\n}", "answer": "AA\nBC\nC\nD\nE", "explanation": "ch='A' 进 default 输出 A 后无 break 穿透到 case 'E' 再输出 A 换行（AA）；ch='B' 进 case 'B' 输出 B 穿透到 case 'C' 输出 C 换行（BC）；ch='C' 输出 C；ch='D' 输出 D；ch='E' 直接进 case 'E' 输出 E 换行。"}, {"id": "exam23_out_4", "type": "output", "chapter": 5, "source": "23-24期末真题", "point": "5.2 / 5.7", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nclass NumAna{\n    int num;\npublic:\n    NumAna(int innum){ num=innum; }\n    void getinfo();\n};\nvoid NumAna::getinfo(){\n    int sum(0), cnt=0, invnum=0, temp;\n    cout<<num<<endl;\n    while(num){\n        temp=num%10;\n        sum+=temp;\n        invnum=invnum*10+temp;\n        cnt++; num/=10;\n    }\n    cout<<cnt<<endl<<invnum<<endl<<sum;\n}\nint main(){ NumAna s(2024); s.getinfo(); }", "answer": "2024\n4\n4202\n8", "explanation": "先输出 2024；循环拆解各位 4,2,0,2：位数 cnt=4，逆序数 invnum=4202，各位之和 sum=4+2+0+2=8。"}, {"id": "exam23_out_6", "type": "output", "chapter": 3, "source": "23-24期末真题", "point": "3.11 / 4.8 (@)", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nint main()\n{\n    int a[8]= {1,2,3,4,5,6,7};\n    void fun(int *pa,int n);\n    int m=8;\n    fun(a,m);\n    cout<<a[7]<<endl;\n}\nvoid fun(int *pa,int n)\n{\n    for (int i=0; i<n-1; i++)\n        *(pa+7)+=*(pa+i);\n}", "answer": "28", "explanation": "a[7] 未显式初始化，自动补 0。fun 将 a[0]~a[6]（1+2+3+4+5+6+7=28）累加到 a[7] 中，故输出 28。"}, {"id": "exam24_out_2", "type": "output", "chapter": 4, "source": "24-25期末真题", "point": "4.12 (*) / 3.8 (@)", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nconst char *f(const char *s){\n    if (*s) cout << *f(s + 1);\n    return s - 1;\n}\nint main() {\n    f(\"program\");\n    return 0;\n}", "answer": "margorp", "explanation": "递归一路走到字符串末尾 '\\0'，此时不进入 if，返回 s-1（指向 'm'）；上一层输出 'm' 并返回指向 'a' 的指针……逐层回溯逆序输出整个字符串 margorp。"}, {"id": "exam24_out_3", "type": "output", "chapter": 3, "source": "24-25期末真题", "point": "3.11 / 1.13 (@)", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nint fun(int *a, int n)\n{\n    int s=0;\n    for (int i=0; i<n; i++)\n        s+=*a++;\n    return s;\n}\nint main()\n{\n    int a[]= {1,2,3,4,5,6,7,8};\n    int b=fun(a,5)+fun(&a[3],3);\n    cout<<\"b=\"<<b<<endl;\n    return 0;\n}", "answer": "b=30", "explanation": "fun(a,5) 累加前 5 个数：1+2+3+4+5 = 15；fun(&a[3],3) 从 a[3](4) 开始累加 3 个数：4+5+6 = 15；合计 b = 30，输出 b=30。"}, {"id": "ch8_out_1", "type": "output", "chapter": 3, "source": "习题集第8章", "point": "2.1 / 3.2 (*)", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nint main()\n{   int a[4],i,j,k;\n    for(i=0;i<4;i++) a[i]=0;\n    k=3;\n    for(i=0;i<k;i++)\n        for(j=0;j<=k;j++)\n            a[j]=a[i]+2;\n    cout<<a[1]<<\" \"<<a[3]<<endl;\n    return 0;\n}", "answer": "10 12", "explanation": "i=0 时 j=0 使 a[0]=2，之后 j=1,2,3 都取新的 a[0]+2=4，故 a={2,4,4,4}；i=1 时 j=0 得 a[0]=6，j=1 得 a[1]=6，j=2,3 取新的 a[1]+2=8，故 a={6,6,8,8}；i=2 时 j=0,1,2 得 10，j=3 取新的 a[2]+2=12。输出 10 12。"}, {"id": "ch8_out_9", "type": "output", "chapter": 3, "source": "习题集第8章", "point": "3.12 / 3.11", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nint main()\n{   int a[][3]={{2},{3},{4}};\n    int i, *p=a[0];\n    for(i=0;i<=2;i++)\n    {   if(i==0) a[i][i+1]=*p+i;\n        else p++;\n    }\n    cout<<a[0][0]<<\" \"<<a[0][1]<<\" \"<<a[1][0]<<\" \";\n    cout<<a[1][1]<<\" \"<<*p<<endl;\n    return 0;\n}", "answer": "2 2 3 0 0", "explanation": "初始 a={{2,0,0},{3,0,0},{4,0,0}}，p 指向 a[0][0]。i=0 时 a[0][1]=2+0=2；i=1 时 p 指向 a[0][1](2)；i=2 时 p 指向 a[0][2](0)。输出 2 2 3 0 0。"}, {"id": "ch8_out_10", "type": "output", "chapter": 3, "source": "习题集第8章", "point": "3.13 (@)", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nint main()\n{   int a[3][4]={1,2,3,4,5,6,7,8,9,10,11,12};\n    int (*p)[4]=a, k=0;\n    for(int i=0;i<2;i++)\n        for(int j=0;j<3;j++)\n            k=k+*(*(p+i)+j);\n    cout<<\"k=\"<<k<<endl;\n    return 0;\n}", "answer": "k=24", "explanation": "行指针 p 指向 4 列二维数组 a，累加前 2 行、每行前 3 列的元素：(1+2+3) + (5+6+7) = 6 + 18 = 24。"}, {"id": "ch8_out_11", "type": "output", "chapter": 3, "source": "习题集第8章", "point": "3.4 / 3.6", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nconst char *ch1=\"string test\";\nchar ch2[50];\nint main()\n{   const char *pointer=ch1;\n    for(; *pointer!='\\0'; pointer++)\n        ch2[pointer-ch1]=*pointer;\n    ch2[pointer-ch1]='\\0';\n    cout<<ch2<<endl;\n    return 0;\n}", "answer": "string test", "explanation": "通过指针差 pointer-ch1 计算下标，将 ch1 逐字符复制到 ch2 并补上结束符 '\\0'，输出 string test。"}, {"id": "ch9_out_1", "type": "output", "chapter": 4, "source": "习题集第9章", "point": "4.9 (@) / 4.13", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nint fun(int &x, int y=5);\nint main()\n{   int a=4;\n    cout<<fun(a)<<\" \";\n    cout<<fun(a, fun(a, fun(a)))<<endl;\n    return 0;\n}\nint fun(int &x, int y)\n{   x++;\n    int s=x+y;\n    return s;\n}", "answer": "10 26", "explanation": "第一次 fun(a)：a 变 5，返回 5+5=10。第二行从内到外：最内层 fun(a) 使 a 变 6 返回 11；中层 fun(a,11) 使 a 变 7 返回 18；外层 fun(a,18) 使 a 变 8 返回 8+18=26。输出 10 26。"}, {"id": "ch9_out_2", "type": "output", "chapter": 4, "source": "习题集第9章", "point": "4.9 (@)", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nvoid swap(int &m1, int &m2){ m1*=2; m2+=2; }\nint main()\n{   int a(10), b(20);\n    cout<<a<<\" \"<<b<<endl;\n    swap(a,b);\n    cout<<a<<\" \"<<b<<endl;\n    return 0;\n}", "answer": "10 20\n20 22", "explanation": "引用传递直接修改实参：a 变为 10*2=20，b 变为 20+2=22。"}, {"id": "ch9_out_3", "type": "output", "chapter": 4, "source": "习题集第9章", "point": "4.16 (@) / 4.17", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nint d=1; // 全局变量\nvoid functionx(int p)\n{   int d=5;\n    d+=p++;\n}\nint main()\n{   int a=2;\n    functionx(a);\n    d+=a++;\n    cout<<\"a=\"<<a<<endl;\n    cout<<\"d=\"<<d<<endl;\n    return 0;\n}", "answer": "a=3\nd=3", "explanation": "functionx 中按值传参不影响 a，且其内部局部变量 d 屏蔽了全局 d，不影响全局 d=1。回到 main 后 d += a++：全局 d = 1+2 = 3，随后 a 自增为 3。"}, {"id": "ch9_out_4", "type": "output", "chapter": 4, "source": "习题集第9章", "point": "4.12 (*)", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nlong func(int b, int n)\n{   if(n==0||n==1) return 1;\n    else return func(b-1, n-2)+func(b-2, n-1);\n}\nint main(){ cout<<func(9,4)<<endl; return 0; }", "answer": "5", "explanation": "返回值只与 n 有关（斐波那契数列）：f(0)=1, f(1)=1, f(2)=f(0)+f(1)=2, f(3)=f(1)+f(2)=3, f(4)=f(2)+f(3)=5。"}, {"id": "ch9_out_5", "type": "output", "chapter": 4, "source": "习题集第9章", "point": "4.19 (@)", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nlong fac(int);\nint main()\n{   int i;\n    for(i=1;i<=5;i++)\n        cout<<i<<\" \"<<fac(i+1)<<endl;\n    return 0;\n}\nlong fac(int n)\n{   static long f=1;\n    f=f*n;\n    return f;\n}", "answer": "1 2\n2 6\n3 24\n4 120\n5 720", "explanation": "static long f=1 只初始化一次，依次乘以 2, 3, 4, 5, 6，结果分别为 2, 6, 24, 120, 720。"}, {"id": "ch9_out_13", "type": "output", "chapter": 4, "source": "习题集第9章", "point": "3.8 (@) / 4.8 (@)", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nint instr(char *substr, char *str);\nint main()\n{   char s1[]=\"xyzaba123xyz456xy\", s2[]=\"xyz\";\n    cout<<instr(s2,s1)<<endl;\n    return 0;\n}\nint instr(char *substr, char *str)\n{   char *sub, *s; int n=0;\n    while(*str!='\\0'){\n        for(s=str, sub=substr; *s && *sub; s++, sub++)\n            if(*sub!=*s) break;\n        if(!*sub) n++;\n        str++;\n    }\n    return n;\n}", "answer": "2", "explanation": "instr 统计子串 \"xyz\" 在主串 \"xyzaba123xyz456xy\" 中出现的次数，共出现 2 次（末尾 \"xy\" 不完整）。"}, {"id": "ch9_out_14", "type": "output", "chapter": 4, "source": "习题集第9章", "point": "4.1 / 3.7", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nint sum(int);\nint factor(int);\nvoid print(int, int (*fx)(int));\nvoid function()\n{   int a(5), b(10);\n    cout<<\"调用1:\"; print(a, factor);\n    cout<<\"调用2:\"; print(b, sum);\n}\nvoid print(int value, int (*fx)(int)){ cout<<fx(value)<<endl; }\nint sum(int value)\n{   int result=0;\n    for(int n=1; n<=value; n++) result+=n;\n    return result;\n}\nint factor(int value)\n{   int result=1;\n    for(int n=1; n<=value; n++) result*=n;\n    return result;\n}\nint main(){ function(); return 0; }", "answer": "调用1:120\n调用2:55", "explanation": "通过函数指针 fx 回调：factor(5) = 5! = 120；sum(10) = 1+2+...+10 = 55。"}, {"id": "ch9_out_15", "type": "output", "chapter": 4, "source": "习题集第9章", "point": "4.9 (@) / 4.10", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nint &function(int n, int s[])\n{   int &m=s[n];\n    return m;\n}\nint main()\n{   int s[]={5,4,3,2,1};\n    function(3,s)=10;\n    cout<<function(3,s)<<endl;\n    return 0;\n}", "answer": "10", "explanation": "function 返回数组元素 s[3] 的引用，可作左值直接赋值为 10，故输出 10。"}, {"id": "ch9_out_24", "type": "output", "chapter": 4, "source": "习题集第9章", "point": "4.17 / 4.7", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nint x=7;\nint fun(int x, int y){\n    x=x*y;\n    cout<<\"fun():x=\"<<x<<endl;\n    return x;\n}\nint main(){\n    x=x+fun(x,3);\n    cout<<\"main():x=\"<<x<<endl;\n    return 0;\n}", "answer": "fun():x=21\nmain():x=28", "explanation": "fun 的形参 x 屏蔽了全局 x，局部 x=7*3=21 并返回 21，全局 x 仍为 7；main 中全局 x = 7 + 21 = 28。"}, {"id": "ch10_out_1", "type": "output", "chapter": 5, "source": "习题集第10章", "point": "5.7 / 5.15 / 4.13", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nclass cube\n{ public:\n    cube(int ht=2,int wd=5,int dp=3)\n    { height=ht; width=wd; depth=dp;\n      cout<<\"depth=\"<<depth<<\" constructed called\"<<endl;\n    }\n    ~cube(){ cout<<\"depth=\"<<depth<<\" Destructed called\"<<endl; }\n    int volume(){ return height*width*depth; }\n  private:\n    int height, width, depth;\n};\nint main()\n{ cube cone(10,20,15), ctwo;\n  cout<<cone.volume()<<endl;\n  cout<<ctwo.volume()<<endl;\n  return 0;\n}", "answer": "depth=15 constructed called\ndepth=3 constructed called\n3000\n30\ndepth=3 Destructed called\ndepth=15 Destructed called", "explanation": "依次构造 cone(depth=15) 和 ctwo(取默认参数 depth=3)；体积分别为 10*20*15=3000 和 2*5*3=30；离开 main 时按逆序先析构 ctwo，再析构 cone。"}, {"id": "ch10_out_4", "type": "output", "chapter": 5, "source": "习题集第10章", "point": "5.6 / 5.7", "stem": "当两次分别输入 3 4 和 10 20 时，写出以下程序输出结果（忽略输入提示文字或按标准输出填写）：", "code": "#include <iostream>\nusing namespace std;\nclass TC\n{ private:\n    double lead1, lead2, total;\n    int p1, p2;\n  public:\n    TC(){ p1=15; p2=20; }\n    TC(int x, int y){ p1=x; p2=y; }\n    void datap()\n    { cin>>lead1>>lead2;\n      total=p1*lead1+p2*lead2;\n    }\n    void display(){ cout<<\"total=\"<<total<<endl; }\n};\nint main()\n{ TC A, B(6,8);\n  A.datap(); A.display();\n  A.datap(); A.display();\n  return 0;\n}", "answer": "total=125\ntotal=550", "explanation": "对象 A 调用无参构造，p1=15, p2=20。第一次输入 3,4 得 15*3+20*4=125；第二次输入 10,20 得 15*10+20*20=550。"}, {"id": "ch10_out_11", "type": "output", "chapter": 5, "source": "习题集第10章", "point": "5.2 / 1.13 (@)", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nclass sample\n{ int x, y;\n  public:\n    sample(){ x=0; y=0; }\n    sample(int i, int j){ x=i; y=j; }\n    void copy(sample &A){ x=A.x; y=A.y; }\n    void add(){ x+=y++; y+=x++; }\n    void display()\n    { cout<<\"x=\"<<x<<endl;\n      cout<<\"y=\"<<y<<endl;\n    }\n};\nint main()\n{ sample ob1, ob2(1,2);\n  ob2.add();\n  ob1.copy(ob2);\n  ob1.add();\n  ob1.display();\n  return 0;\n}", "answer": "x=11\ny=17", "explanation": "ob2 初始(1,2)，ob2.add()：x=1+2=3, y变3；再 y=3+3=6, x变4 -> ob2 为 (4,6)。ob1.copy(ob2) 得 (4,6)。ob1.add()：x=4+6=10, y变7；再 y=7+10=17, x变11 -> 输出 x=11, y=17。"}, {"id": "mock_out_1", "type": "output", "chapter": 4, "source": "考纲模拟卷", "point": "4.19 (@) / 4.12 (*)", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nint calc(int n) {\n    static int k = 1;\n    if (n <= 1) return k;\n    k += n;\n    return calc(n - 1) + 1;\n}\nint main() {\n    cout << calc(4) << endl;\n    cout << calc(2) << endl;\n    return 0;\n}", "answer": "13\n13", "explanation": "calc(4)：k 依次加 4,3,2 变为 1+4+3+2=10，回溯加 3 个 1 返回 13。calc(2)：k 保留 10 加 2 变 12，回溯加 1 返回 13。"}, {"id": "mock_out_2", "type": "output", "chapter": 3, "source": "考纲模拟卷", "point": "3.12 / 3.11", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nint main() {\n    int a[3][3] = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};\n    int *p = &a[0][1], s = 0;\n    for (int i = 0; i < 4; i++) {\n        s += *(p + i * 2);\n    }\n    cout << s << endl;\n    return 0;\n}", "answer": "20", "explanation": "二维数组按行连续存储，p 指向 2，步长为 2 依次取 2, 4, 6, 8，总和 s = 2+4+6+8 = 20。"}, {"id": "mock_out_3", "type": "output", "chapter": 5, "source": "考纲模拟卷", "point": "5.2 / 2.1", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nclass DigitTool {\n    int n;\npublic:\n    DigitTool(int x) : n(x) {}\n    void run() {\n        int rev = 0, cnt = 0, t = n;\n        while (t > 0) {\n            if ((t % 10) % 2 != 0) {\n                rev = rev * 10 + t % 10;\n                cnt++;\n            }\n            t /= 10;\n        }\n        cout << cnt << \" \" << rev << endl;\n    }\n};\nint main() {\n    DigitTool d(25831);\n    d.run();\n    return 0;\n}", "answer": "3 135", "explanation": "从低位到高位筛选 25831 中的奇数位：1、3、5，共 3 个，逆序拼接得 135。输出 3 135。"}, {"id": "mock_out_4", "type": "output", "chapter": 5, "source": "考纲模拟卷", "point": "5.9 (@) / 5.10 (@) / 5.15", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nclass Node {\n    int val;\npublic:\n    Node(int v = 0) : val(v) { cout << \"C:\" << val << endl; }\n    Node(const Node &obj) {\n        val = obj.val + 10;\n        cout << \"Copy:\" << val << endl;\n    }\n    ~Node() { cout << \"D:\" << val << endl; }\n};\nvoid show(Node t) {\n    cout << \"In show\" << endl;\n}\nint main() {\n    Node n1(5);\n    Node n2 = n1;\n    show(n2);\n    return 0;\n}", "answer": "C:5\nCopy:15\nCopy:25\nIn show\nD:25\nD:15\nD:5", "explanation": "n1(5) 调普通构造(C:5)；n2=n1 是初始化调拷贝构造(Copy:15)；show(n2) 按值传参再次调拷贝构造创建形参 t(Copy:25)；输出 In show 后销毁 t(D:25)；main 结束逆序销毁 n2(D:15)、n1(D:5)。"}, {"id": "exam24_fill_1", "type": "fill", "chapter": 5, "source": "24-25期末真题", "point": "5.6 / 5.5 (@) / 5.1", "stem": "下列程序输出圆的面积，并判断两个圆是否相交。请将程序补充完整。", "code": "#include<iostream>\nusing namespace std;\nclass circle{\n    int x,y; double R;\npublic:\n    circle(int x1,int y1,double R1) ____(1)____ {}\n    double area(); //计算面积\n    ____(2)____;\n};\n____(3)____ area()\n{ return 3.1415926*R*R; }\nint intersect(const circle &r1, const circle &r2){ //判断是否相交\n    if( (r1.x-r2.x)*(r1.x-r2.x)+(r1.y-r2.y)*(r1.y-r2.y)\n        <= (r1.R+r2.R)*(r1.R+r2.R) ) return 1;\n    else return 0;\n}\nint main(){\n    circle r1(0,0,2.0), r2(1,1,3.0);\n    cout<<\"r1 area: \"<<r1.area()<<\" r2 area: \"<<r2.area()<<endl;\n    if( ____(4)____ )\n        cout<<\"r1 is intersected with r2\"<<endl;\n}", "blanks": [{"label": "(1)", "answers": [":x(x1),y(y1),R(R1)", ": x(x1), y(y1), R(R1)"]}, {"label": "(2)", "answers": ["friend int intersect(const circle &r1, const circle &r2)", "friend int intersect(const circle &, const circle &)"]}, {"label": "(3)", "answers": ["double circle::"]}, {"label": "(4)", "answers": ["intersect(r1,r2)", "intersect(r1, r2)", "intersect(r1,r2)==1"]}], "explanation": "(1) 构造函数初始化列表 :x(x1),y(y1),R(R1)；(2) 类内声明友元函数使 intersect 能访问私有成员 x,y,R；(3) 类外定义成员函数需加返回值与作用域限定符 double circle::；(4) 调用友元函数 intersect(r1, r2)。"}, {"id": "exam24_fill_2", "type": "fill", "chapter": 4, "source": "24-25期末真题", "point": "4.5 / 4.10", "stem": "下列程序功能：找出从键盘输入的 15 个整数中的最大值并输出到屏幕。请将程序补充完整。", "code": "#include <iostream>\nusing namespace std;\n____(1)____;\nint main(){\n    int d[15],i;\n    for(i=0;i<15;i++) cin>>d[i];\n    cout << ____(2)____ << endl;\n}\nint findMax(int data[], int len){\n    int i, Max;\n    ____(3)____;\n    for(i=1;i<len;i++)\n        if(data[i]>Max) Max = data[i];\n    ____(4)____;\n}", "blanks": [{"label": "(1)", "answers": ["int findMax(int data[], int len)", "int findMax(int [], int)", "int findMax(int *data, int len)"]}, {"label": "(2)", "answers": ["findMax(d,15)", "findMax(d, 15)"]}, {"label": "(3)", "answers": ["Max=data[0]", "Max = data[0]"]}, {"label": "(4)", "answers": ["return Max"]}], "explanation": "(1) main 之前需写出函数原型；(2) 一维数组传实参只需数组名 d 与长度 15；(3) 初始最大值设为首元素 data[0]；(4) 返回 Max。"}, {"id": "exam24_fill_3", "type": "fill", "chapter": 2, "source": "24-25期末真题", "point": "2.1 / 2.2 (@)", "stem": "下列程序判断两个数是否是亲和数（彼此的全部真约数之和与另一方相等，如 220 与 284）。请将程序补充完整。", "code": "#include <iostream>\nusing namespace std;\nint main(){\n    int a, b, suma, sumb; cin>>a>>b;\n    ____(1)____;\n    for (int i = 2; i < a; i++)\n    { if( ____(2)____ ) suma += i; }\n    if( ____(3)____ ){\n        sumb = 1;\n        for (int i = 2; i < b; i++)\n        { if (b % i == 0) sumb += i; }\n        if (sumb == a) cout<<\"两数是亲和数\\n\";\n        else cout<<\"两数不是亲和数\\n\";\n    }\n    ____(4)____\n        cout<<\"两数不是亲和数\\n\";\n}", "blanks": [{"label": "(1)", "answers": ["suma=1", "suma = 1"]}, {"label": "(2)", "answers": ["a%i==0", "a % i == 0"]}, {"label": "(3)", "answers": ["suma==b", "suma == b"]}, {"label": "(4)", "answers": ["else"]}], "explanation": "(1) 1 是所有正整数的真约数，循环从 2 开始，故 suma 初值为 1；(2) 判断 i 是否整除 a；(3) 当 a 的真约数和等于 b 时再检验 b；(4) 外层 if 不成立时走 else 输出不是亲和数。"}, {"id": "ch7_fill_15", "type": "fill", "chapter": 2, "source": "习题集第7章", "point": "2.1 / 2.9 (@)", "stem": "以下程序把从键盘输入的一个大于 3 的整数分解为质因子的乘积（如输入 24 输出 2 2 2 3）。请补充完整。", "code": "#include <iostream>\nusing namespace std;\nint main(){\n    int x;\n    cout<<\"请输入一个整数，如小于3则重输：\";\n    do{ cin>>x; } while( ____(1)____ );\n    int i=2;\n    do{\n        while(x%i==0){\n            cout<<i<<\" \";\n            ____(2)____;\n        }\n        ____(3)____;\n    } while(i<x);\n    if(x!=1) cout<<x;\n    cout<<endl;\n}", "blanks": [{"label": "(1)", "answers": ["x<3", "x<=3", "x < 3"]}, {"label": "(2)", "answers": ["x/=i", "x=x/i", "x /= i"]}, {"label": "(3)", "answers": ["i++", "++i", "i=i+1"]}], "explanation": "(1) 输入小于 3 时循环重输（原书答案 x<3）；(2) 每找到一个因子 i 就将 x 除以 i；(3) 尝试下一个候选因子 i++。"}, {"id": "ch9_fill_11", "type": "fill", "chapter": 4, "source": "习题集第9章", "point": "4.19 (@)", "stem": "在横线处填上适当内容，使程序输出结果为：\nsum=3\nsum=8\nsum=15", "code": "#include <iostream>\nusing namespace std;\nint sum(int i)\n{   static int s;\n    ____(1)____;\n    return s;\n}\nint main()\n{   for(int i=1; ____(2)____; i+=2)\n        cout<<\"sum=\"<<sum(i)<<endl;\n}", "blanks": [{"label": "(1)", "answers": ["s=s+i+2", "s+=i+2", "s = s + i + 2"]}, {"label": "(2)", "answers": ["i<=5", "i<6", "i <= 5"]}], "explanation": "局部 static 变量默认初值为 0。i 依次取 1, 3, 5：s 依次变为 0+1+2=3，3+3+2=8，8+5+2=15。故 (1) s=s+i+2，(2) i<=5。"}, {"id": "ch9_fill_13", "type": "fill", "chapter": 4, "source": "习题集第9章", "point": "4.10 / 2.1", "stem": "编写对 20 个随机数按由小到大排序并每行输出 10 个数的程序。请补充完整。", "code": "#include <iostream>\n#include <cstdlib>\nusing namespace std;\nvoid getrad(int a[]);\nvoid sortdata(int a[]);\nint main()\n{   int a[20];\n    getrad(a);\n    sortdata(a);\n    for(int i=0; i<20; i++)\n    {   cout<<a[i]<<\" \";\n        if( ____(1)____ ) cout<<endl;\n    }\n}\nvoid getrad(int a[])\n{   for(int i=0; i<20; i++)\n        ____(2)____ = rand()/100;\n}\nvoid sortdata(int a[])\n{   int t;\n    for(int i=0; i<20; i++)\n        for(int j=0; j<19-i; j++)\n            if( ____(3)____ ){ t=a[j]; a[j]=a[j+1]; a[j+1]=t; }\n}", "blanks": [{"label": "(1)", "answers": ["(i+1)%10==0", "(i+1) % 10 == 0"]}, {"label": "(2)", "answers": ["a[i]"]}, {"label": "(3)", "answers": ["a[j]>a[j+1]", "a[j] > a[j+1]"]}], "explanation": "(1) 下标 i 从 0 开始，每满 10 个换行即 (i+1)%10==0；(2) 给数组元素 a[i] 赋值；(3) 升序排列时若前大于后则交换 a[j]>a[j+1]。"}, {"id": "ch9_fill_21", "type": "fill", "chapter": 3, "source": "习题集第9章", "point": "3.4 / 3.8 (@) / 4.8 (@)", "stem": "以下程序将数组 s1 和 s2 中的字符穿插送入数组 s3，程序输出结果为 abcdefgh。请补充完整。", "code": "#include <iostream>\nusing namespace std;\nvoid weaver(char *str1, char *str2, char *str3){\n    while( ____(1)____ ){\n        *(str3++) = *(str1++);\n        ____(2)____;\n    }\n    *str3 = ____(3)____;\n}\nint main(){\n    char s1[]=\"aceg\", s2[]=\"bdfh\", s3[80];\n    weaver( ____(4)____ );\n    cout<<s3<<endl;\n}", "blanks": [{"label": "(1)", "answers": ["*str1!='\\0'&&*str2!='\\0'", "*str1 != '\\0' && *str2 != '\\0'", "*str1&&*str2"]}, {"label": "(2)", "answers": ["*(str3++)=*(str2++)", "*str3++=*str2++"]}, {"label": "(3)", "answers": ["0", "'\\0'"]}, {"label": "(4)", "answers": ["s1,s2,s3", "s1, s2, s3"]}], "explanation": "(1) 两串均未到末尾时循环；(2) 把 str2 当前字符拷入 str3 并双双后移；(3) 给目标串封口 '\\0' 或 0；(4) 传入三个数组首地址 s1,s2,s3。"}, {"id": "ch10_fill_3", "type": "fill", "chapter": 5, "source": "习题集第10章", "point": "5.5 (@) / 5.6", "stem": "填空完成以下程序，使该程序的执行结果为 10。", "code": "#include <iostream>\nusing namespace std;\nclass MyClass {\n    int x;\npublic:\n    ____(1)____ { x = n; }\n    int GetNum(){ ____(2)____; }\n};\nint main(){\n    MyClass my(10);\n    cout << ____(3)____ << endl;\n}", "blanks": [{"label": "(1)", "answers": ["MyClass(int n)"]}, {"label": "(2)", "answers": ["return x"]}, {"label": "(3)", "answers": ["my.GetNum()"]}], "explanation": "(1) 带参构造函数头 MyClass(int n)；(2) 返回私有成员 return x；(3) 类外对象调用公有成员函数 my.GetNum()。"}, {"id": "ch10_fill_4", "type": "fill", "chapter": 5, "source": "习题集第10章", "point": "5.2", "stem": "以下程序使用静态成员实现求 a²+b²+c²+…（值由对象初始化提供）。请补充完整。", "code": "#include <iostream>\nusing namespace std;\nclass myclass{\npublic:\n    myclass(int x);\n    void getnumber();\n    static void Result();\nprivate:\n    int a;\n    ____(1)____; //定义静态数据成员 sum\n};\nmyclass::myclass(int x){\n    a = x;\n    sum += a * a;\n}\nvoid myclass::getnumber(){ cout<<\"Number=\"<<a<<endl; }\nvoid myclass::Result(){ cout<<\"Result=\"<<sum<<endl; }\n____(2)____;\nint main(){\n    myclass ob1(5), ob2(10), ob3(15);\n    myclass::Result();\n}", "blanks": [{"label": "(1)", "answers": ["static int sum"]}, {"label": "(2)", "answers": ["int myclass::sum=0", "int myclass::sum = 0"]}], "explanation": "(1) 类内声明静态数据成员 static int sum；(2) 类外初始化静态数据成员 int myclass::sum = 0（不要再写 static）。"}, {"id": "ch10_fill_6", "type": "fill", "chapter": 5, "source": "习题集第10章", "point": "5.8 / 5.2", "stem": "以下程序记下目前库存货物的总重量，请补充完整。", "code": "#include <iostream>\nusing namespace std;\nclass goods\n{ private:\n    ____(1)____;\n    int weight;\n  public:\n    goods(int w){ weight=w; total_weight+=w; }\n    goods(goods &gd){ weight=gd.weight; total_weight+=weight; }\n    ~goods(){ total_weight-=weight; cout<<total_weight<<endl; }\n    int get(){ return weight; }\n    static int gettotal(){ return total_weight; }\n};\nint goods::total_weight=0;\nint main()\n{   int w;\n    cin>>w; goods g1(w);\n    cin>>w; goods g2(w);\n    goods g3(g2);\n    cout<<\"货物总重量是：\";\n    cout << ____(2)____ << endl;\n}", "blanks": [{"label": "(1)", "answers": ["static int total_weight"]}, {"label": "(2)", "answers": ["goods::gettotal()", "g1.gettotal()", "g2.gettotal()", "g3.gettotal()"]}], "explanation": "(1) 类外有 int goods::total_weight=0，故类内应声明 static int total_weight；(2) 调用静态成员函数 goods::gettotal()。"}, {"id": "mock_fill_1", "type": "fill", "chapter": 5, "source": "考纲模拟卷", "point": "5.5 (@) / 5.1", "stem": "下列程序通过友元函数 compare 比较类 A 和类 B 对象中私有数据成员的大小。请补充完整。", "code": "#include <iostream>\nusing namespace std;\n____(1)____ // 类B的前视声明\nclass A {\n    int x;\npublic:\n    A(int a) : x(a) {}\n    friend int compare(const A &a, const B &b);\n};\nclass B {\n    int y;\npublic:\n    B(int b) : y(b) {}\n    ____(2)____\n};\nint compare(const A &a, const B &b) {\n    if ( ____(3)____ ) return 1;\n    else if (a.x < b.y) return -1;\n    else return 0;\n}", "blanks": [{"label": "(1)", "answers": ["class B;"]}, {"label": "(2)", "answers": ["friend int compare(const A &a, const B &b);", "friend int compare(const A &, const B &);"]}, {"label": "(3)", "answers": ["a.x>b.y", "a.x > b.y"]}], "explanation": "(1) 类 A 用到了尚未定义的 B，需要前视声明 class B;；(2) 类 B 也需将 compare 声明为友元（注意句末分号）；(3) 对应返回 1 的条件 a.x > b.y。"}, {"id": "mock_fill_3", "type": "fill", "chapter": 3, "source": "考纲模拟卷", "point": "3.2 (*) / 4.10", "stem": "下列函数 rightShift 将长度为 n 的一维整型数组 a 循环右移 m 位（如 {1,2,3,4,5} 右移 2 位变为 {4,5,1,2,3}）。请补充完整。", "code": "void rightShift(int a[], int n, int m) {\n    m = m % n;\n    for (int k = 0; k < m; k++) {\n        int temp = ____(1)____;\n        for (int i = n - 1; i > 0; i--) {\n            a[i] = a[i - 1];\n        }\n        ____(2)____ = temp;\n    }\n}", "blanks": [{"label": "(1)", "answers": ["a[n-1]", "a[n - 1]"]}, {"label": "(2)", "answers": ["a[0]"]}], "explanation": "每次循环右移 1 位：先暂存末尾元素 a[n-1]，其余元素从后往前依次右移一格，最后把 temp 放到首位 a[0]。"}, {"id": "sample1_code_1", "type": "coding", "chapter": 4, "source": "期末样卷1", "point": "2.1 / 4.1 / 4.2", "stem": "编写函数计算并返回数列 2/1, 3/2, 5/3, ..., k/r, (k+r)/k, ... 前 n 项之和；在 main() 中输入整数 m（要求 10<=m<=20，不在范围内提示重新输入直到满足条件为止），调用该函数求前 m 项和并输出。", "answer": "#include <iostream>\nusing namespace std;\n\ndouble calcSum(int n) {\n    double sum = 0.0;\n    double k = 2.0, r = 1.0;\n    for (int i = 1; i <= n; i++) {\n        sum += k / r;\n        double nextK = k + r;\n        r = k;\n        k = nextK;\n    }\n    return sum;\n}\n\nint main() {\n    int m;\n    do {\n        cout << \"请输入整数 m (10<=m<=20): \";\n        cin >> m;\n    } while (m < 10 || m > 20);\n    cout << \"前 \" << m << \" 项和为: \" << calcSum(m) << endl;\n    return 0;\n}", "explanation": "要点：① sum、分子 k、分母 r 须用 double 避免整数除法截断；② 递推更新时先用临时变量保存 k+r，再更新 r=k, k=nextK；③ main 中用 do-while 校验 10<=m<=20。"}, {"id": "mock_code_1", "type": "coding", "chapter": 4, "source": "考纲模拟卷", "point": "2.1 / 4.1 / 1.9", "stem": "编写函数 double calcSeries(int n)，计算并返回正负交替数列 S = 1 - 1/2 + 2/3 - 3/5 + 5/8 - 8/13 + ... 前 n 项的和（第 1 项 1/1，之后每项分子等于前项分母，分母等于前项分子与分母之和，符号交替）。在 main() 中输入 m（1<=m<=30，超范围重输），调用函数输出结果。", "answer": "#include <iostream>\nusing namespace std;\n\ndouble calcSeries(int n) {\n    double sum = 0.0;\n    double num = 1.0, den = 1.0;\n    int sign = 1;\n    for (int i = 1; i <= n; i++) {\n        sum += sign * (num / den);\n        double nextDen = num + den;\n        num = den;\n        den = nextDen;\n        sign = -sign;\n    }\n    return sum;\n}\n\nint main() {\n    int m;\n    do {\n        cout << \"请输入整数 m (1<=m<=30): \";\n        cin >> m;\n    } while (m < 1 || m > 30);\n    cout << \"前 \" << m << \" 项和为: \" << calcSeries(m) << endl;\n    return 0;\n}", "explanation": "要点：① 正负交替使用 sign = -sign（不可写 sign*sign）；② 累加器 sum 必须为 double 且初值为 0.0；③ 函数若定义在 main 后须在前面加原型声明。"}, {"id": "ch7_code_1", "type": "coding", "chapter": 2, "source": "习题集第7章", "point": "2.1 / 1.10", "stem": "一个数，被 3 除余 2，被 5 除余 3，被 7 除余 2，编写程序求该数至少是多大。", "answer": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x = 1;\n    while (true) {\n        if (x % 3 == 2 && x % 5 == 3 && x % 7 == 2) {\n            cout << \"该数至少是: \" << x << endl;\n            break;\n        }\n        x++;\n    }\n    return 0;\n}", "explanation": "从 1 开始枚举，首个同时满足 x%3==2 && x%5==3 && x%7==2 的整数即为 23，找到后立即 break。"}, {"id": "ch7_code_2", "type": "coding", "chapter": 2, "source": "习题集第7章", "point": "2.1 / 2.9 (@)", "stem": "求数列 {1², 2², 3², 4², ...} 前 n 项之和刚好大于 1000 时的项数 n 以及累加和。", "answer": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 0, sum = 0;\n    while (sum <= 1000) {\n        n++;\n        sum += n * n;\n    }\n    cout << \"n = \" << n << \", sum = \" << sum << endl;\n    return 0;\n}", "explanation": "当 sum <= 1000 时持续递增 n 并累加 n*n；跳出循环时 n=14，sum=1015。"}, {"id": "ch7_code_3", "type": "coding", "chapter": 2, "source": "习题集第7章", "point": "2.2 (@)", "stem": "编写程序，输入直角坐标系中的一点 (x, y)，判断该点是在第几象限，还是在 x 轴、y 轴或原点上。", "answer": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double x, y;\n    cin >> x >> y;\n    if (x == 0 && y == 0) cout << \"原点\" << endl;\n    else if (y == 0) cout << \"x轴上\" << endl;\n    else if (x == 0) cout << \"y轴上\" << endl;\n    else if (x > 0 && y > 0) cout << \"第一象限\" << endl;\n    else if (x < 0 && y > 0) cout << \"第二象限\" << endl;\n    else if (x < 0 && y < 0) cout << \"第三象限\" << endl;\n    else cout << \"第四象限\" << endl;\n    return 0;\n}", "explanation": "核心考查 2.2 (@) if 条件完备性：先判断坐标轴与原点，再覆盖四个象限，确保所有情况均有对应分支。"}, {"id": "ch7_code_4", "type": "coding", "chapter": 2, "source": "习题集第7章", "point": "2.1 / 1.9", "stem": "已知 sin(x) ≈ x/1! - x³/3! + x⁵/5! - x⁷/7! + ... + (-1)^(n-1) * x^(2n-1)/(2n-1)!，编写程序根据用户输入的 x 和 n 求 sin(x) 的近似值。", "answer": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double x, sum = 0.0, term;\n    int n;\n    cin >> x >> n;\n    term = x; // 第1项\n    for (int i = 1; i <= n; i++) {\n        sum += term;\n        term = -term * x * x / ((2 * i) * (2 * i + 1));\n    }\n    cout << \"sin(\" << x << \") ≈ \" << sum << endl;\n    return 0;\n}", "explanation": "利用相邻两项的递推关系 term_next = -term * x * x / (2i * (2i+1))，避免直接计算大阶乘溢出。"}, {"id": "ch7_code_5", "type": "coding", "chapter": 2, "source": "习题集第7章", "point": "2.1", "stem": "编写程序求 1! + 2! + 3! + ... + 10! 的和。", "answer": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long fact = 1, sum = 0;\n    for (int i = 1; i <= 10; i++) {\n        fact *= i;\n        sum += fact;\n    }\n    cout << \"1!+2!+...+10! = \" << sum << endl;\n    return 0;\n}", "explanation": "单层循环复用上一次的阶乘值 fact *= i 并累加到 sum 中，结果为 4037913。"}, {"id": "ch10_code_1", "type": "coding", "chapter": 5, "source": "习题集第10章", "point": "5.1 / 5.2 / 5.5 (@)", "stem": "设计一个包含若干个整数的类，将数据说明为私有成员，成员函数分别求数据之和与数据之乘积，并用 main() 函数验证程序。", "answer": "#include <iostream>\nusing namespace std;\n\nclass IntGroup {\nprivate:\n    int data[100];\n    int n;\npublic:\n    IntGroup(int arr[], int len) : n(len) {\n        for (int i = 0; i < n; i++) data[i] = arr[i];\n    }\n    int getSum() {\n        int s = 0;\n        for (int i = 0; i < n; i++) s += data[i];\n        return s;\n    }\n    long long getProduct() {\n        long long p = 1;\n        for (int i = 0; i < n; i++) p *= data[i];\n        return p;\n    }\n};\n\nint main() {\n    int a[] = {2, 3, 4, 5};\n    IntGroup g(a, 4);\n    cout << \"和 = \" << g.getSum() << \", 积 = \" << g.getProduct() << endl;\n    return 0;\n}", "explanation": "类定义末尾不要遗漏分号；数据成员设为 private，通过构造函数初始化并提供公有成员函数计算和与积。"}, {"id": "ch10_code_2", "type": "coding", "chapter": 5, "source": "习题集第10章", "point": "5.6 / 5.5 (@)", "stem": "设计并测试一个矩形类 Rectangle：(1) 数据成员为左下角与右上角坐标，初始化为 (0,0) 和 (1,1)；(2) 通过成员函数设置两点坐标，若不能构成矩形（x1>=x2 或 y1>=y2）则置为 (0,0) 和 (1,1)；(3) 计算并输出矩形面积。", "answer": "#include <iostream>\nusing namespace std;\n\nclass Rectangle {\nprivate:\n    double x1, y1, x2, y2;\npublic:\n    Rectangle() : x1(0), y1(0), x2(1), y2(1) {}\n    void setCoords(double a, double b, double c, double d) {\n        if (a < c && b < d) {\n            x1 = a; y1 = b; x2 = c; y2 = d;\n        } else {\n            x1 = 0; y1 = 0; x2 = 1; y2 = 1;\n        }\n    }\n    double area() {\n        return (x2 - x1) * (y2 - y1);\n    }\n};\n\nint main() {\n    Rectangle r;\n    cout << \"默认面积: \" << r.area() << endl;\n    r.setCoords(1, 2, 5, 6);\n    cout << \"更新后面积: \" << r.area() << endl;\n    return 0;\n}", "explanation": "默认构造初始化为 (0,0)-(1,1)；setCoords 严格校验左下角坐标小于右上角坐标。"}, {"id": "ch10_code_3", "type": "coding", "chapter": 5, "source": "习题集第10章", "point": "5.2 / 3.4 / 3.8 (@)", "stem": "已知类 stringA 含私有成员 char Astr[80]，公有成员：构造函数 stringA(char *s) 初始化 Astr；int f1() 返回字母字符个数；void f2() 按每行 5 个字符分行输出 Astr；const char* f3(char find) 在 Astr 中查找字符 find，查到返回 \"yes\"，否则返回 \"no\"。请实现该类并测试。", "answer": "#include <iostream>\n#include <cstring>\nusing namespace std;\n\nclass stringA {\npublic:\n    stringA(const char *s) {\n        strcpy(Astr, s);\n    }\n    int f1() {\n        int cnt = 0;\n        for (int i = 0; Astr[i] != '\\0'; i++) {\n            if ((Astr[i] >= 'a' && Astr[i] <= 'z') || (Astr[i] >= 'A' && Astr[i] <= 'Z'))\n                cnt++;\n        }\n        return cnt;\n    }\n    void f2() {\n        for (int i = 0; Astr[i] != '\\0'; i++) {\n            cout << Astr[i];\n            if ((i + 1) % 5 == 0) cout << endl;\n        }\n        cout << endl;\n    }\n    const char* f3(char find) {\n        for (int i = 0; Astr[i] != '\\0'; i++) {\n            if (Astr[i] == find) return \"yes\";\n        }\n        return \"no\";\n    }\nprivate:\n    char Astr[80];\n};\n\nint main() {\n    stringA s(\"HelloC++2026!\");\n    cout << \"字母个数: \" << s.f1() << endl;\n    s.f2();\n    cout << \"查找 '+': \" << s.f3('+') << endl;\n    return 0;\n}", "explanation": "注意字符数组赋值需用 strcpy；f2() 每 5 个换行使用 (i+1)%5==0；f3() 遍历至 '\\0' 匹配即返回 \"yes\"。"}, {"id": "exam24_out_4", "type": "output", "chapter": 1, "source": "24-25期末真题", "point": "1.2 / 1.13 (@)", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nint main() {\n    char a = 'A';\n    for (int i = 0; i < 4; i++)\n        cout << (a ++) << endl;\n    return 0;\n}", "answer": "A\nB\nC\nD", "explanation": "char 型变量按 ASCII 码递增，后置 a++ 先输出当前字符再加 1，4 次循环依次输出 A、B、C、D 并换行。"}, {"id": "exam24_out_5", "type": "output", "chapter": 5, "source": "24-25期末真题", "point": "5.4 / 5.7 / 1.13 (@)", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nclass CPP{\nprivate:\n    int a;\npublic:\n    CPP(){ a = 1; }\n    void setData(int n) { a = n; }\n    int getData(){ return a; }\n};\nint main(){\n    CPP mydata[5];\n    mydata->setData(10);\n    cout << mydata->getData() << \" \";\n    int i=0;\n    while( ++i < 4 ){\n        (mydata+i+1)->setData(mydata[i].getData() + i);\n        cout << mydata[i+1].getData() << \" \";\n    }\n    cout << endl;\n    return 0;\n}", "answer": "10 2 4 7", "explanation": "构造 5 个对象初值均为 1。mydata[0] 设为 10 并输出 10；i=1 时 mydata[2]=mydata[1](1)+1=2；i=2 时 mydata[3]=mydata[2](2)+2=4；i=3 时 mydata[4]=mydata[3](4)+3=7。输出 10 2 4 7。"}, {"id": "exam24_out_6", "type": "output", "chapter": 3, "source": "24-25期末真题", "point": "1.5 (@) / 3.4 / 3.8 (@)", "stem": "写出以下程序的运行结果：", "code": "#include <iostream>\nusing namespace std;\nchar *process(char *s){\n    char *p, *q;\n    p = q = s;\n    while(*p){\n        if( !(*p>='0' && *p <= '9') ){\n            *q = *p; q++;\n        }\n        p++;\n    }\n    *q = 0;\n    return s;\n}\nint main(){\n    char s[]=\"Year:2025Month:2Day:9\";\n    int i=0,a=0,b=0;\n    while(s[i]){\n        if(s[i]>='0' && s[i]<='9'){\n            a+=s[i]-'0'; b++;\n        }\n        i++;\n    }\n    cout<<a<<endl<<b<<endl;\n    cout<<process(s)<<endl;\n    return 0;\n}", "answer": "20\n6\nYear:Month:Day:", "explanation": "数字字符为 2,0,2,5,2,9，共 b=6 个，数字之和 a=2+0+2+5+2+9=20。process 原地删除所有数字字符并封口 '\\0'，输出 Year:Month:Day:。"}, {"id": "ch6_out_6", "type": "output", "chapter": 1, "source": "习题集第6章", "point": "1.8 / 1.13 (@)", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nint main()\n{   int a,b,c;\n    a=1, b=2, c=3;\n    c += a+b+4;\n    cout<<a<<\" \"<<b<<\" \"<<c<<endl;\n    c = (a++, a+=b, a+b);\n    cout<<a<<\" \"<<b<<\" \"<<c<<endl;\n    return 0;\n}", "answer": "1 2 10\n4 2 6", "explanation": "第一行 c = 3+(1+2+4) = 10，输出 1 2 10。逗号表达式依次执行：a++ 使 a=2；a+=b 使 a=4；a+b=6 赋给 c。第二行输出 4 2 6。"}, {"id": "ch6_out_7", "type": "output", "chapter": 1, "source": "习题集第6章", "point": "1.2 / 1.9 / 1.10", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nint main()\n{   int a(3);\n    double x(12.25);\n    char d('m');\n    x = 1.2e3 - 3.5/7 + 100;\n    d++;\n    a = (int)x/3 + 3%5 - 4/3;\n    cout<<a<<\" \"<<x<<\" \"<<d<<endl;\n    return 0;\n}", "answer": "435 1299.5 n", "explanation": "x = 1200 - 0.5 + 100 = 1299.5；d 变为 'n'；(int)x 为 1299，1299/3=433，3%5=3，4/3=1，故 a = 433 + 3 - 1 = 435。"}, {"id": "ch7_fill_5", "type": "fill", "chapter": 2, "source": "习题集第7章", "point": "2.1 / 1.9", "stem": "用公式 π/4 = 1 - 1/3 + 1/5 - 1/7 + ... 计算 π 的值（精度要求 |1/n| < 1e-6）。请填空完成程序。", "code": "#include <iostream>\n#include <cmath>\nusing namespace std;\nint main()\n{   double pi=0.0, n=1.0, t;\n    int sign=1;\n    do{ t = sign/n;\n        pi += t;\n        ____(1)____;\n        n += 2;\n    } while(fabs(t) >= 1e-6);\n    cout<<\"pi=\"<< ____(2)____ <<endl;\n}", "blanks": [{"label": "(1)", "answers": ["sign*=-1", "sign=-sign", "sign *= -1", "sign = -sign"]}, {"label": "(2)", "answers": ["4*pi", "pi*4", "4 * pi"]}], "explanation": "(1) 每项符号正负交替，写 sign*=-1 或 sign=-sign；(2) 循环累加的是 π/4，输出 π 需乘以 4 即 4*pi。"}, {"id": "ch10_out_3", "type": "output", "chapter": 5, "source": "习题集第10章", "point": "5.9 (@) / 5.10 (@) / 5.15", "stem": "写出以下程序运行结果：", "code": "#include <iostream>\nusing namespace std;\nclass A\n{   int a,b;\n  public:\n    A(){}\n    A(int i, int j):a(i),b(j){ cout<<\"constructor\\n\"; }\n    ~A(){ cout<<a<<\"distructor\\n\"; }\n};\nint main()\n{   A ob2(2,5);\n    A ob1 = ob2;\n    return 0;\n}", "answer": "constructor\n2distructor\n2distructor", "explanation": "ob2(2,5) 调用带参构造输出 constructor；A ob1 = ob2 是初始化，调用系统默认拷贝构造（不输出 constructor），并将 a=2 拷贝给 ob1；main 结束时 ob1 和 ob2 依次析构，输出两行 2distructor。"}, {"id": "ch10_fill_7", "type": "fill", "chapter": 5, "source": "习题集第10章", "point": "5.5 (@) / 5.1", "stem": "以下程序比较 classone 和 classtwo 两个类中私有数据成员的大小。请补充完整。", "code": "#include <iostream>\nusing namespace std;\nclass classtwo; //类的前视声明\nclass classone\n{   int value1;\n  public:\n    classone(int a){ value1=a; }\n    friend int function(classone ob1, classtwo ob2);\n};\nclass classtwo\n{   int value2;\n  public:\n    classtwo(int b){ value2=b; }\n    friend int function( ____(1)____ );\n};\nint function( ____(2)____ )\n{   if(ob1.value1 > ob2.value2) return 1;\n    else if( ____(3)____ ) return -1;\n    else return 0;\n}\nint main()\n{   classone ob1(40);\n    classtwo ob2(15);\n    if(function(ob1,ob2)==1) cout<<\"ob1.value > ob2.value\\n\";\n    else if( ____(4)____ ) cout<<\"ob1.value < ob2.value\\n\";\n    else cout<<\"ob1.value = ob2.value\\n\";\n}", "blanks": [{"label": "(1)", "answers": ["classone ob1,classtwo ob2", "classone ob1, classtwo ob2", "classone, classtwo"]}, {"label": "(2)", "answers": ["classone ob1,classtwo ob2", "classone ob1, classtwo ob2"]}, {"label": "(3)", "answers": ["ob1.value1<ob2.value2", "ob1.value1 < ob2.value2"]}, {"label": "(4)", "answers": ["function(ob1,ob2)==-1", "function(ob1, ob2) == -1"]}], "explanation": "(1)(2) 友元函数形参列表 classone ob1, classtwo ob2；(3) 返回 -1 对应 ob1.value1 < ob2.value2；(4) 判断返回值等于 -1。"}];
+    const SYLLABUS = [{"chapter": 1, "title": "第一章 编程基础", "subtitle": "谭浩强第四版：第1章 & 第2章", "items": [{"code": "1.1", "tag": "", "text": "标识符命名规则"}, {"code": "1.2", "tag": "", "text": "字符常量，在内存中存储的是一字节 ASCII 码"}, {"code": "1.3", "tag": "", "text": "字符串常量，字符串结束自动添加 '\\0'"}, {"code": "1.4", "tag": "*", "text": "字符串中字符的个数，注意转义字符"}, {"code": "1.5", "tag": "@", "text": "字符 '0'、'\\0'、数字 0 的区别，在内存中具体存储的是什么"}, {"code": "1.6", "tag": "", "text": "变量内存中占用字节数可用 sizeof() 查询"}, {"code": "1.7", "tag": "", "text": "变量占用内存中的存储空间，占用字节数由数据类型决定"}, {"code": "1.8", "tag": "", "text": "熟练使用各种运算符，熟悉各种运算符的优先级及结合性"}, {"code": "1.9", "tag": "", "text": "除法运算符在进行整数除法时的特殊规则"}, {"code": "1.10", "tag": "", "text": "求余运算对数据类型的要求"}, {"code": "1.11", "tag": "@", "text": "与或的逻辑短路情况，第一个操作数就能决定结果时多余计算均不做"}, {"code": "1.12", "tag": "*", "text": "关系运算符 == 和赋值运算符 = 的区别，相等关系的比较用 =="}, {"code": "1.13", "tag": "@", "text": "自增自减运算注意区别变量的值和表达式的值（前置 vs 后置）"}]}, {"chapter": 2, "title": "第二章 程序结构", "subtitle": "谭浩强第四版：第3章", "items": [{"code": "2.1", "tag": "", "text": "熟练掌握顺序、选择、循环结构的程序执行流程"}, {"code": "2.2", "tag": "@", "text": "if 语句条件的完备性，是否各种条件都有对应的操作和运算"}, {"code": "2.3", "tag": "*", "text": "if 语句分号的位置，条件表达式后误用分号是空语句"}, {"code": "2.4", "tag": "*", "text": "if 语句执行部分若为复合语句，缺失大括号对执行流程的影响"}, {"code": "2.5", "tag": "*", "text": "else 就近匹配原则"}, {"code": "2.6", "tag": "@", "text": "关系运算符 == 误用为赋值运算符 = 后，对条件语句逻辑的影响"}, {"code": "2.7", "tag": "", "text": "switch 语句，每分支有无 break 语句对程序逻辑的影响（穿透）"}, {"code": "2.8", "tag": "*", "text": "while 和 for 语句分号的位置，条件后误用分号是空语句"}, {"code": "2.9", "tag": "@", "text": "死循环和一次不循环条件设置问题"}, {"code": "2.10", "tag": "@", "text": "关系运算符 == 误用为赋值运算符 = 后，对循环语句逻辑的影响"}, {"code": "2.11", "tag": "", "text": "循环语句中 break 语句和 continue 语句功能上的区别"}]}, {"chapter": 3, "title": "第三章 数组与指针", "subtitle": "谭浩强第四版：第5章 & 第6章", "items": [{"code": "3.1", "tag": "@", "text": "数组声明时元素个数需为常量，初步理解静态内存 vs 动态内存"}, {"code": "3.2", "tag": "*", "text": "数组元素从零开始，注意下标越界问题"}, {"code": "3.3", "tag": "", "text": "数组声明时初始化，可省略元素个数声明（二维只可省行数）"}, {"code": "3.4", "tag": "", "text": "初始化字符型数组的多种形式：逐字符（注意添加 '\\0'）与字符串"}, {"code": "3.5", "tag": "", "text": "cin 整个数值型数组需用循环，对比 cin 字符型数组（不需循环）"}, {"code": "3.6", "tag": "", "text": "cin 和 cout 字符型数组时只需指定首地址，数值型需指定数组元素"}, {"code": "3.7", "tag": "", "text": "指针也是一种变量，占用内存空间，存储地址这个特殊数据"}, {"code": "3.8", "tag": "@", "text": "指针定义时 * 和使用时 *（解引用）的区别"}, {"code": "3.9", "tag": "@", "text": "引用定义时 & 和变量取地址时 & 的区别"}, {"code": "3.10", "tag": "", "text": "一维数组名的实质：首个数组元素地址"}, {"code": "3.11", "tag": "", "text": "一维数组元素表示的四种形式：a[i], *(a+i), *(p+i), p[i]"}, {"code": "3.12", "tag": "", "text": "二维数组元素表示的各种形式"}, {"code": "3.13", "tag": "@", "text": "二维数组每行数组名与行指针（二级指针）的定义及元素表示方式"}, {"code": "3.14", "tag": "", "text": "动态内存申请与释放方式（new / delete / delete[]）"}, {"code": "3.15", "tag": "*", "text": "动态内存申请时，指针悬挂的情况"}]}, {"chapter": 4, "title": "第四章 函数", "subtitle": "谭浩强第四版：第4章", "items": [{"code": "4.1", "tag": "", "text": "函数的定义"}, {"code": "4.2", "tag": "", "text": "return 语句表达式的类型应与函数名前的返回类型一致"}, {"code": "4.3", "tag": "", "text": "函数原型的形参表可以省略变量名"}, {"code": "4.4", "tag": "", "text": "函数原型是一条语句（用分号结束）"}, {"code": "4.5", "tag": "", "text": "在程序前部写出函数原型"}, {"code": "4.6", "tag": "", "text": "深入理解三种参数传递机制：按值传递、按地址传递、引用传递"}, {"code": "4.7", "tag": "", "text": "按值传递中形参有独立存储空间，实参形参联系是一次性的"}, {"code": "4.8", "tag": "@", "text": "按地址传递机制通过改变形参指针指向的内容改变实参"}, {"code": "4.9", "tag": "@", "text": "引用传递的任何操作直接作用于实参"}, {"code": "4.10", "tag": "", "text": "一维数组作参数时，形参和实参的正确形式"}, {"code": "4.11", "tag": "", "text": "不可以在函数体内定义另一个函数"}, {"code": "4.12", "tag": "*", "text": "函数结束普通局部变量自动释放；递归函数内必须设置终止条件"}, {"code": "4.13", "tag": "", "text": "有缺省值的默认参数必须从右向左连续列在形参表右边"}, {"code": "4.14", "tag": "", "text": "函数重载的关键是形参数据类型或个数不同"}, {"code": "4.15", "tag": "", "text": "熟练掌握标识符作用域、生存期与可见性"}, {"code": "4.16", "tag": "@", "text": "全局/局部/局部静态/动态变量的内存区域、生存期与初值；作用域分辨符 ::"}, {"code": "4.17", "tag": "", "text": "不同作用域同名变量的可见性遵循局部优先原则"}, {"code": "4.18", "tag": "", "text": "extern 扩展全局变量可见性的情况"}, {"code": "4.19", "tag": "@", "text": "理解局部静态变量可见性及在多次函数调用中实现数据共享的机制"}]}, {"chapter": 5, "title": "第五章 类和对象", "subtitle": "谭浩强第四版：第8章 & 第9章", "items": [{"code": "5.1", "tag": "", "text": "类的定义，类是一种用户自定义数据类型，类定义以分号 ; 结束"}, {"code": "5.2", "tag": "", "text": "类中封装了数据（数据成员）和对数据的处理（成员函数）"}, {"code": "5.3", "tag": "", "text": "访问权限 public / private / protected，缺省情况下为 private"}, {"code": "5.4", "tag": "", "text": "对象的声明（含对象数组、对象指针和对象引用、this 指针）"}, {"code": "5.5", "tag": "@", "text": "类内和类外的访问权限区别（类内不区分权限；类外只能访问 public，友元除外）"}, {"code": "5.6", "tag": "", "text": "构造函数函数头的特点（与类同名、无返回类型、可重载）"}, {"code": "5.7", "tag": "", "text": "构造函数调用时机（注意对象数组与指针数组的区别）"}, {"code": "5.8", "tag": "", "text": "拷贝构造函数函数头的特点（参数为本类对象的引用）"}, {"code": "5.9", "tag": "@", "text": "拷贝构造函数三种调用场景（旧对象初始化新对象、按值传参、按值返回）"}, {"code": "5.10", "tag": "@", "text": "区分对象初始化时的 =（调拷贝构造）和对象赋值时的 =（不调）"}, {"code": "5.11", "tag": "", "text": "子对象的定义"}, {"code": "5.12", "tag": "", "text": "有子对象时，构造函数（先子后主）与析构函数（先主后子）调用顺序"}, {"code": "5.13", "tag": "", "text": "析构函数函数头的特点（~类名、无返回类型、无形参、不可重载）"}, {"code": "5.14", "tag": "", "text": "必须定义析构函数的情况（类内动态申请堆内存等资源时）"}, {"code": "5.15", "tag": "", "text": "析构函数调用的顺序（先构造的后析构，后构造的先析构）"}]}];
+
+    const CHAPTER_NAMES = {
+      1: '第1章 编程基础',
+      2: '第2章 程序结构',
+      3: '第3章 数组与指针',
+      4: '第4章 函数',
+      5: '第5章 类和对象'
+    };
+    const TYPE_NAMES = {
+      mcq: '单项选择题',
+      tf: '判断题',
+      output: '读程序写结果',
+      fill: '程序填空',
+      coding: '编写程序'
+    };
+
+    const STORAGE_KEY = 'cpp_exam_quiz_state_v1';
+    let state = {
+      view: 'practice',
+      answers: {}, // qid -> { userAns, isCorrect }
+      wrongIds: [],
+      favIds: [],
+      reciteMode: false,
+      filters: { chapter: 'all', type: 'all', source: 'all', status: 'all', search: '' },
+      filteredList: [],
+      currentIndex: 0,
+      wbTab: 'wrong',
+      mock: {
+        active: false,
+        submitted: false,
+        questions: [],
+        userAns: {},
+        codingSelfScore: 0,
+        secondsLeft: 7200,
+        timerId: null
+      }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.answers = parsed.answers || {};
+          state.wrongIds = Array.isArray(parsed.wrongIds) ? parsed.wrongIds : [];
+          state.favIds = Array.isArray(parsed.favIds) ? parsed.favIds : [];
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          answers: state.answers,
+          wrongIds: state.wrongIds,
+          favIds: state.favIds
+        }));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatCodeHtml(code, highlightBlanks = false) {
+      let safe = escapeHtml(code);
+      if (highlightBlanks) {
+        safe = safe.replace(/____\(\d+\)____/g, m => `<span class="blank-hl">${m}</span>`);
+      }
+      return safe;
+    }
+
+    function normalizeCodeStr(s) {
+      return String(s || '').replace(/\s+/g, '').replace(/;+$/, '').toLowerCase();
+    }
+
+    function normalizeOutputStr(s) {
+      return String(s || '')
+        .replace(/\r\n/g, '\n')
+        .split('\n')
+        .map(line => line.trim().replace(/\s+/g, ' '))
+        .filter(line => line.length > 0)
+        .join('\n');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    let modalConfirmCb = null;
+    function openModal(title, msg, onConfirm) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-msg').textContent = msg;
+      modalConfirmCb = onConfirm;
+      const bd = document.getElementById('modal-backdrop');
+      bd.classList.remove('hidden');
+      bd.classList.add('flex');
+    }
+    function closeModal() {
+      const bd = document.getElementById('modal-backdrop');
+      bd.classList.add('hidden');
+      bd.classList.remove('flex');
+      modalConfirmCb = null;
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('代码已复制到剪贴板')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('代码已复制到剪贴板'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function updateStats() {
+      const total = QUESTIONS.length;
+      const answeredIds = Object.keys(state.answers);
+      const done = answeredIds.length;
+      const correct = answeredIds.filter(id => state.answers[id].isCorrect).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      const acc = done > 0 ? Math.round((correct / done) * 100) : 0;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-done').textContent = done;
+      document.getElementById('stat-pct').textContent = `(${pct}%)`;
+      document.getElementById('stat-acc').textContent = `${acc}%`;
+      document.getElementById('stat-wrong').textContent = state.wrongIds.length;
+      document.getElementById('stat-fav').textContent = state.favIds.length;
+
+      const badge = document.getElementById('nav-wrong-badge');
+      if (state.wrongIds.length > 0) {
+        badge.textContent = state.wrongIds.length;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function applyFilters(keepIndex = false) {
+      const { chapter, type, source, status, search } = state.filters;
+      const kw = search.trim().toLowerCase();
+      state.filteredList = QUESTIONS.filter(q => {
+        if (chapter !== 'all' && String(q.chapter) !== chapter) return false;
+        if (type !== 'all' && q.type !== type) return false;
+        if (source !== 'all' && q.source !== source) return false;
+        if (status === 'unanswered' && state.answers[q.id]) return false;
+        if (status === 'wrong' && !state.wrongIds.includes(q.id)) return false;
+        if (status === 'fav' && !state.favIds.includes(q.id)) return false;
+        if (kw) {
+          const hay = [q.stem, q.code || '', q.point || '', q.source, q.explanation || '', (q.options || []).join(' ')].join(' ').toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+      if (!keepIndex || state.currentIndex >= state.filteredList.length) {
+        state.currentIndex = 0;
+      }
+      document.getElementById('filtered-count').textContent = state.filteredList.length;
+      renderQuestion();
+      renderAnswerSheet();
+    }
+
+    function recordAnswer(q, userAns, isCorrect) {
+      state.answers[q.id] = { userAns, isCorrect };
+      if (!isCorrect) {
+        if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+      } else {
+        // 答对保留在记录中，错题本可手动移出或保留供复盘
+      }
+      saveState();
+      updateStats();
+      renderQuestion();
+      renderAnswerSheet();
+    }
+
+    function toggleFav(qid) {
+      const idx = state.favIds.indexOf(qid);
+      if (idx >= 0) {
+        state.favIds.splice(idx, 1);
+        showToast('已取消收藏');
+      } else {
+        state.favIds.push(qid);
+        showToast('已加入收藏夹');
+      }
+      saveState();
+      updateStats();
+      renderQuestion();
+      if (state.view === 'wrongbook') renderWrongBook();
+    }
+
+    function removeFromWrong(qid) {
+      state.wrongIds = state.wrongIds.filter(id => id !== qid);
+      saveState();
+      updateStats();
+      showToast('已移出错题本');
+      if (state.view === 'wrongbook') renderWrongBook();
+      else renderQuestion();
+    }
+
+    function renderQuestion() {
+      const container = document.getElementById('question-container');
+      const prevBtn = document.getElementById('btn-prev');
+      const nextBtn = document.getElementById('btn-next');
+
+      if (state.filteredList.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 text-center space-y-2">
+            <p class="text-slate-500 font-medium">没有符合当前筛选条件的题目</p>
+            <p class="text-xs text-slate-400">试试切换章节、题型或清空搜索词</p>
+          </div>`;
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        return;
+      }
+
+      const q = state.filteredList[state.currentIndex];
+      const rec = state.answers[q.id];
+      const isFav = state.favIds.includes(q.id);
+      const isWrong = state.wrongIds.includes(q.id);
+      const showSolution = Boolean(rec) || state.reciteMode;
+
+      prevBtn.disabled = state.currentIndex <= 0;
+      nextBtn.disabled = state.currentIndex >= state.filteredList.length - 1;
+
+      let html = `
+        <div class="flex items-start justify-between gap-2 flex-wrap mb-3">
+          <div class="flex items-center gap-1.5 flex-wrap text-xs">
+            <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-700 font-semibold">${TYPE_NAMES[q.type]}</span>
+            <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium">${CHAPTER_NAMES[q.chapter]}</span>
+            <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 border border-amber-200">${escapeHtml(q.source)}</span>
+            <span class="px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 font-mono">考点 ${escapeHtml(q.point)}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-mono text-slate-400 mr-1">${state.currentIndex + 1} / ${state.filteredList.length}</span>
+            <button id="btn-fav-q" class="p-1.5 rounded-lg border ${isFav ? 'bg-amber-50 border-amber-300 text-amber-500' : 'border-slate-200 text-slate-400 hover:text-amber-500'} transition" title="收藏题目">
+              <i data-lucide="star" class="w-4 h-4 ${isFav ? 'fill-amber-400' : ''}"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="text-base font-medium text-slate-900 leading-relaxed whitespace-pre-line mb-4">${escapeHtml(q.stem)}</div>
+      `;
+
+      if (q.code) {
+        html += `
+          <div class="relative mb-4">
+            <button id="btn-copy-code" class="absolute right-2.5 top-2.5 px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] flex items-center gap-1 border border-slate-700 transition">
+              <i data-lucide="copy" class="w-3 h-3"></i>复制
+            </button>
+            <pre class="code-box p-4 pt-9"><code>${formatCodeHtml(q.code, q.type === 'fill')}</code></pre>
+          </div>
+        `;
+      }
+
+      // 题型交互区
+      if (q.type === 'mcq') {
+        html += `<div class="space-y-2.5" id="mcq-options">`;
+        q.options.forEach((opt, idx) => {
+          const letter = ['A', 'B', 'C', 'D'][idx];
+          let cls = 'border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800';
+          if (showSolution) {
+            if (letter === q.answer) {
+              cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-medium ring-1 ring-emerald-500';
+            } else if (rec && rec.userAns === letter && letter !== q.answer) {
+              cls = 'border-rose-500 bg-rose-50 text-rose-900 ring-1 ring-rose-500';
+            } else {
+              cls = 'border-slate-200 text-slate-500 opacity-80';
+            }
+          }
+          html += `
+            <button data-letter="${letter}" class="mcq-opt-btn w-full text-left px-4 py-3 rounded-xl border text-sm transition flex items-center justify-between gap-2 ${cls}">
+              <span class="font-mono break-all">${escapeHtml(opt)}</span>
+              ${showSolution && letter === q.answer ? '<span class="text-xs font-bold text-emerald-600 shrink-0">✓ 正确</span>' : ''}
+              ${showSolution && rec && rec.userAns === letter && letter !== q.answer ? '<span class="text-xs font-bold text-rose-600 shrink-0">✗ 你的选择</span>' : ''}
+            </button>
+          `;
+        });
+        html += `</div>`;
+      } else if (q.type === 'tf') {
+        const tfOpts = [{ val: 'T', label: '√ 正确' }, { val: 'F', label: '× 错误' }];
+        html += `<div class="grid grid-cols-2 gap-3" id="tf-options">`;
+        tfOpts.forEach(opt => {
+          let cls = 'border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/40 text-slate-800';
+          if (showSolution) {
+            if (opt.val === q.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-bold ring-1 ring-emerald-500';
+            else if (rec && rec.userAns === opt.val) cls = 'border-rose-500 bg-rose-50 text-rose-900 ring-1 ring-rose-500';
+          }
+          html += `<button data-val="${opt.val}" class="tf-opt-btn py-3.5 rounded-xl border text-sm font-medium transition ${cls}">${opt.label}</button>`;
+        });
+        html += `</div>`;
+      } else if (q.type === 'output') {
+        const prevVal = rec ? rec.userAns : '';
+        html += `
+          <div class="space-y-2.5">
+            <label class="block text-xs font-semibold text-slate-600">输入程序运行结果（多行输出请换行填写）：</label>
+            <textarea id="output-input" rows="4" placeholder="在此输入输出结果..." class="w-full font-mono text-sm p-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">${escapeHtml(prevVal)}</textarea>
+            <div class="flex items-center gap-2">
+              <button id="btn-submit-output" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">提交核对</button>
+              <button id="btn-peek-output" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm transition">直接看答案</button>
+            </div>
+          </div>
+        `;
+      } else if (q.type === 'fill') {
+        const prevArr = (rec && Array.isArray(rec.userAns)) ? rec.userAns : [];
+        html += `<div class="space-y-2.5">`;
+        q.blanks.forEach((b, i) => {
+          const val = prevArr[i] || '';
+          let borderCls = 'border-slate-300';
+          if (rec) {
+            const ok = b.answers.some(ans => normalizeCodeStr(ans) === normalizeCodeStr(val));
+            borderCls = ok ? 'border-emerald-500 bg-emerald-50/50' : 'border-rose-400 bg-rose-50/50';
+          }
+          html += `
+            <div class="flex items-center gap-2.5">
+              <span class="text-xs font-mono font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-2 rounded-lg shrink-0">空 ${b.label}</span>
+              <input data-blank-idx="${i}" type="text" value="${escapeHtml(val)}" placeholder="填写空 ${b.label} 的 C++ 代码..." class="fill-input flex-1 font-mono text-sm px-3 py-2 rounded-xl border ${borderCls} focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+          `;
+        });
+        html += `
+            <div class="flex items-center gap-2 pt-1">
+              <button id="btn-submit-fill" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">提交核对全部空位</button>
+              <button id="btn-peek-fill" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm transition">直接看答案</button>
+            </div>
+          </div>
+        `;
+      } else if (q.type === 'coding') {
+        const prevCode = rec ? rec.userAns : '';
+        html += `
+          <div class="space-y-2.5">
+            <label class="block text-xs font-semibold text-slate-600">手写 C++ 代码草稿区（提交后对照标准代码自评）：</label>
+            <textarea id="coding-input" rows="8" placeholder="#include <iostream>&#10;using namespace std;&#10;int main() {&#10;    ...&#10;}" class="w-full font-mono text-sm p-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-slate-50">${escapeHtml(prevCode)}</textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-code-ok" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition">标记已掌握 ✓</button>
+              <button id="btn-code-wrong" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition">加入错题本 ✗</button>
+              <button id="btn-code-peek" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm transition">展开参考代码</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 解析与参考答案区
+      if (showSolution) {
+        let statusBanner = '';
+        if (rec) {
+          statusBanner = rec.isCorrect
+            ? `<div class="flex items-center justify-between text-emerald-700 font-semibold text-sm mb-2"><span>✓ 回答正确！</span>${isWrong ? '<button id="btn-rm-wrong" class="text-xs underline text-emerald-600">已掌握，移出错题本</button>' : ''}</div>`
+            : `<div class="flex items-center justify-between text-rose-700 font-semibold text-sm mb-2"><span>✗ 回答有误（已自动加入错题本）</span></div>`;
+        }
+        let ansBlock = '';
+        if (q.type === 'mcq') ansBlock = `<div class="text-sm font-bold text-slate-900 mb-1.5">标准答案：<span class="text-emerald-600 font-mono">${q.answer}</span></div>`;
+        else if (q.type === 'tf') ansBlock = `<div class="text-sm font-bold text-slate-900 mb-1.5">标准答案：<span class="text-emerald-600">${q.answer === 'T' ? '√ 正确' : '× 错误'}</span></div>`;
+        else if (q.type === 'output') ansBlock = `<div class="text-xs font-bold text-slate-700 mb-1">标准运行结果：</div><pre class="bg-slate-900 text-emerald-300 font-mono text-xs p-3 rounded-lg mb-2.5 overflow-x-auto">${escapeHtml(q.answer)}</pre>`;
+        else if (q.type === 'fill') {
+          ansBlock = `<div class="text-xs font-bold text-slate-700 mb-1.5">标准答案：</div><div class="space-y-1 mb-2.5">` +
+            q.blanks.map(b => `<div class="text-xs font-mono bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg"><strong class="text-amber-700">${b.label}</strong>：${escapeHtml(b.answers[0])}</div>`).join('') +
+            `</div>`;
+        } else if (q.type === 'coding') {
+          ansBlock = `<div class="flex items-center justify-between mb-1"><span class="text-xs font-bold text-slate-700">规范参考代码：</span><button id="btn-copy-ans-code" class="text-xs text-indigo-600 hover:underline">复制参考代码</button></div><pre class="code-box p-3.5 text-xs mb-2.5"><code>${escapeHtml(q.answer)}</code></pre>`;
+        }
+
+        html += `
+          <div class="mt-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            ${statusBanner}
+            ${ansBlock}
+            <div class="text-sm text-slate-700 leading-relaxed"><strong class="text-slate-900">解析：</strong>${escapeHtml(q.explanation)}</div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      lucide.createIcons();
+
+      // 绑定当前题事件
+      const favBtn = document.getElementById('btn-fav-q');
+      if (favBtn) favBtn.addEventListener('click', () => toggleFav(q.id));
+
+      const copyCodeBtn = document.getElementById('btn-copy-code');
+      if (copyCodeBtn) copyCodeBtn.addEventListener('click', () => copyText(q.code));
+
+      const copyAnsBtn = document.getElementById('btn-copy-ans-code');
+      if (copyAnsBtn) copyAnsBtn.addEventListener('click', () => copyText(q.answer));
+
+      const rmWrongBtn = document.getElementById('btn-rm-wrong');
+      if (rmWrongBtn) rmWrongBtn.addEventListener('click', () => removeFromWrong(q.id));
+
+      if (q.type === 'mcq') {
+        container.querySelectorAll('.mcq-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const letter = btn.getAttribute('data-letter');
+            recordAnswer(q, letter, letter === q.answer);
+          });
+        });
+      } else if (q.type === 'tf') {
+        container.querySelectorAll('.tf-opt-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const val = btn.getAttribute('data-val');
+            recordAnswer(q, val, val === q.answer);
+          });
+        });
+      } else if (q.type === 'output') {
+        const sub = document.getElementById('btn-submit-output');
+        const peek = document.getElementById('btn-peek-output');
+        if (sub) sub.addEventListener('click', () => {
+          const val = document.getElementById('output-input').value;
+          const ok = normalizeOutputStr(val) === normalizeOutputStr(q.answer);
+          recordAnswer(q, val, ok);
+        });
+        if (peek) peek.addEventListener('click', () => {
+          const val = document.getElementById('output-input').value;
+          recordAnswer(q, val || '(直接查看答案)', false);
+        });
+      } else if (q.type === 'fill') {
+        const sub = document.getElementById('btn-submit-fill');
+        const peek = document.getElementById('btn-peek-fill');
+        const readBlanks = () => Array.from(container.querySelectorAll('.fill-input')).map(el => el.value);
+        if (sub) sub.addEventListener('click', () => {
+          const vals = readBlanks();
+          const allOk = q.blanks.every((b, idx) => b.answers.some(ans => normalizeCodeStr(ans) === normalizeCodeStr(vals[idx])));
+          recordAnswer(q, vals, allOk);
+        });
+        if (peek) peek.addEventListener('click', () => {
+          recordAnswer(q, readBlanks(), false);
+        });
+      } else if (q.type === 'coding') {
+        const getVal = () => document.getElementById('coding-input').value;
+        const bOk = document.getElementById('btn-code-ok');
+        const bWr = document.getElementById('btn-code-wrong');
+        const bPk = document.getElementById('btn-code-peek');
+        if (bOk) bOk.addEventListener('click', () => recordAnswer(q, getVal() || '(自评已掌握)', true));
+        if (bWr) bWr.addEventListener('click', () => recordAnswer(q, getVal() || '(待复习)', false));
+        if (bPk) bPk.addEventListener('click', () => {
+          if (!state.answers[q.id]) recordAnswer(q, getVal() || '(查看参考代码)', false);
+        });
+      }
+    }
+
+    function renderAnswerSheet() {
+      const sheet = document.getElementById('answer-sheet');
+      sheet.innerHTML = state.filteredList.map((q, idx) => {
+        const rec = state.answers[q.id];
+        let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+        if (rec) cls = rec.isCorrect ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white';
+        if (idx === state.currentIndex) cls += ' ring-2 ring-indigo-600 ring-offset-1 font-bold';
+        return `<button data-idx="${idx}" class="sheet-btn h-8 rounded-lg text-xs font-mono transition ${cls}">${idx + 1}</button>`;
+      }).join('');
+      sheet.querySelectorAll('.sheet-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.currentIndex = Number(btn.getAttribute('data-idx'));
+          renderQuestion();
+          renderAnswerSheet();
+        });
+      });
+    }
+
+    // ==================== 全真模拟考 ====================
+    function sampleN(arr, n) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, Math.min(n, copy.length));
+    }
+
+    function startMockExam() {
+      const mcqs = sampleN(QUESTIONS.filter(q => q.type === 'mcq'), 20);
+      const tfs = sampleN(QUESTIONS.filter(q => q.type === 'tf'), 6);
+      const outs = sampleN(QUESTIONS.filter(q => q.type === 'output'), 4);
+      const fills = sampleN(QUESTIONS.filter(q => q.type === 'fill'), 3);
+      const codings = sampleN(QUESTIONS.filter(q => q.type === 'coding'), 1);
+
+      state.mock.active = true;
+      state.mock.submitted = false;
+      state.mock.questions = [...mcqs, ...tfs, ...outs, ...fills, ...codings];
+      state.mock.userAns = {};
+      state.mock.codingSelfScore = 0;
+      state.mock.secondsLeft = 7200;
+
+      document.getElementById('mock-intro').classList.add('hidden');
+      document.getElementById('mock-running').classList.remove('hidden');
+      document.getElementById('mock-result-banner').classList.add('hidden');
+      document.getElementById('btn-submit-mock').classList.remove('hidden');
+
+      clearInterval(state.mock.timerId);
+      updateMockTimerDisplay();
+      state.mock.timerId = setInterval(() => {
+        state.mock.secondsLeft--;
+        updateMockTimerDisplay();
+        if (state.mock.secondsLeft <= 0) {
+          clearInterval(state.mock.timerId);
+          submitMockExam();
+        }
+      }, 1000);
+
+      renderMockPaper();
+    }
+
+    function updateMockTimerDisplay() {
+      const m = Math.floor(Math.max(0, state.mock.secondsLeft) / 60);
+      const s = Math.max(0, state.mock.secondsLeft) % 60;
+      document.getElementById('mock-timer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderMockPaper() {
+      const container = document.getElementById('mock-paper-container');
+      const sections = [
+        { type: 'mcq', title: '一、单项选择题（20题 × 2分 = 40分）' },
+        { type: 'tf', title: '二、判断题（6题 × 1分 = 6分）' },
+        { type: 'output', title: '三、写出以下程序的运行结果（4题 × 5分 = 20分）' },
+        { type: 'fill', title: '四、程序填空（3大题，按空折算 24分）' },
+        { type: 'coding', title: '五、编写程序（1题 × 10分 = 10分）' }
+      ];
+
+      let html = '';
+      sections.forEach(sec => {
+        const list = state.mock.questions.filter(q => q.type === sec.type);
+        html += `<div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4 shadow-sm">
+          <h3 class="text-base font-bold text-indigo-700 border-b border-slate-100 pb-2">${sec.title}</h3>`;
+        list.forEach((q, idx) => {
+          const u = state.mock.userAns[q.id];
+          html += `<div class="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500">
+              <span class="font-bold text-slate-800">第 ${idx + 1} 题</span>
+              <span>${CHAPTER_NAMES[q.chapter]} · ${escapeHtml(q.source)}</span>
+            </div>
+            <div class="text-sm text-slate-900 whitespace-pre-line">${escapeHtml(q.stem)}</div>`;
+          if (q.code) {
+            html += `<pre class="code-box p-3.5 text-xs"><code>${formatCodeHtml(q.code, q.type === 'fill')}</code></pre>`;
+          }
+          if (q.type === 'mcq') {
+            html += `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">`;
+            q.options.forEach((opt, i) => {
+              const letter = ['A', 'B', 'C', 'D'][i];
+              let cls = u === letter ? 'border-indigo-500 bg-indigo-50 text-indigo-900 font-semibold' : 'border-slate-200 bg-white hover:border-indigo-300';
+              if (state.mock.submitted) {
+                if (letter === q.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                else if (u === letter) cls = 'border-rose-500 bg-rose-50 text-rose-900';
+              }
+              html += `<button data-mqid="${q.id}" data-val="${letter}" class="mock-choice text-left px-3 py-2 rounded-lg border text-xs font-mono transition ${cls}" ${state.mock.submitted ? 'disabled' : ''}>${escapeHtml(opt)}</button>`;
+            });
+            html += `</div>`;
+          } else if (q.type === 'tf') {
+            html += `<div class="flex gap-2">`;
+            [{ v: 'T', l: '√ 正确' }, { v: 'F', l: '× 错误' }].forEach(o => {
+              let cls = u === o.v ? 'border-indigo-500 bg-indigo-50 text-indigo-900 font-semibold' : 'border-slate-200 bg-white';
+              if (state.mock.submitted) {
+                if (o.v === q.answer) cls = 'border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold';
+                else if (u === o.v) cls = 'border-rose-500 bg-rose-50 text-rose-900';
+              }
+              html += `<button data-mqid="${q.id}" data-val="${o.v}" class="mock-choice px-4 py-1.5 rounded-lg border text-xs transition ${cls}" ${state.mock.submitted ? 'disabled' : ''}>${o.l}</button>`;
+            });
+            html += `</div>`;
+          } else if (q.type === 'output') {
+            html += `<textarea data-mqid="${q.id}" rows="3" placeholder="填写程序运行结果..." class="mock-text w-full font-mono text-xs p-2.5 rounded-lg border border-slate-300 bg-white" ${state.mock.submitted ? 'disabled' : ''}>${escapeHtml(u || '')}</textarea>`;
+          } else if (q.type === 'fill') {
+            const arr = Array.isArray(u) ? u : [];
+            html += `<div class="space-y-1.5">`;
+            q.blanks.forEach((b, bi) => {
+              html += `<div class="flex items-center gap-2"><span class="text-xs font-mono font-bold text-amber-700">${b.label}</span><input data-mqid="${q.id}" data-bi="${bi}" type="text" value="${escapeHtml(arr[bi] || '')}" class="mock-blank flex-1 font-mono text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" ${state.mock.submitted ? 'disabled' : ''}></div>`;
+            });
+            html += `</div>`;
+          } else if (q.type === 'coding') {
+            html += `<textarea data-mqid="${q.id}" rows="6" placeholder="编写完整 C++ 代码..." class="mock-text w-full font-mono text-xs p-2.5 rounded-lg border border-slate-300 bg-white" ${state.mock.submitted ? 'disabled' : ''}>${escapeHtml(u || '')}</textarea>`;
+          }
+
+          if (state.mock.submitted) {
+            const ansText = q.type === 'fill'
+              ? q.blanks.map(b => `${b.label} ${b.answers[0]}`).join(' ｜ ')
+              : (q.type === 'tf' ? (q.answer === 'T' ? '√ 正确' : '× 错误') : q.answer);
+            html += `<div class="mt-2 p-3 rounded-lg bg-white border border-slate-200 text-xs space-y-1">
+              <div class="font-bold text-emerald-700">参考答案：</div>
+              <pre class="font-mono whitespace-pre-wrap text-slate-800 bg-slate-50 p-2 rounded">${escapeHtml(ansText)}</pre>
+              <div class="text-slate-600"><strong>解析：</strong>${escapeHtml(q.explanation)}</div>
+            </div>`;
+          }
+          html += `</div>`;
+        });
+        html += `</div>`;
+      });
+
+      container.innerHTML = html;
+
+      container.querySelectorAll('.mock-choice').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mock.userAns[btn.getAttribute('data-mqid')] = btn.getAttribute('data-val');
+          renderMockPaper();
+        });
+      });
+      container.querySelectorAll('.mock-text').forEach(ta => {
+        ta.addEventListener('input', () => {
+          state.mock.userAns[ta.getAttribute('data-mqid')] = ta.value;
+        });
+      });
+      container.querySelectorAll('.mock-blank').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const qid = inp.getAttribute('data-mqid');
+          const bi = Number(inp.getAttribute('data-bi'));
+          if (!Array.isArray(state.mock.userAns[qid])) state.mock.userAns[qid] = [];
+          state.mock.userAns[qid][bi] = inp.value;
+        });
+      });
+    }
+
+    function submitMockExam() {
+      clearInterval(state.mock.timerId);
+      state.mock.submitted = true;
+      document.getElementById('btn-submit-mock').classList.add('hidden');
+
+      let sMcq = 0, sTf = 0, sOut = 0, sFill = 0;
+      let totalBlanks = 0, rightBlanks = 0;
+
+      state.mock.questions.forEach(q => {
+        const u = state.mock.userAns[q.id];
+        if (q.type === 'mcq') {
+          const ok = u === q.answer;
+          if (ok) sMcq += 2;
+          else if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        } else if (q.type === 'tf') {
+          const ok = u === q.answer;
+          if (ok) sTf += 1;
+          else if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        } else if (q.type === 'output') {
+          const ok = normalizeOutputStr(u) === normalizeOutputStr(q.answer);
+          if (ok) sOut += 5;
+          else if (!state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        } else if (q.type === 'fill') {
+          const arr = Array.isArray(u) ? u : [];
+          let qRight = 0;
+          q.blanks.forEach((b, i) => {
+            totalBlanks++;
+            if (b.answers.some(ans => normalizeCodeStr(ans) === normalizeCodeStr(arr[i]))) {
+              rightBlanks++;
+              qRight++;
+            }
+          });
+          if (qRight < q.blanks.length && !state.wrongIds.includes(q.id)) state.wrongIds.push(q.id);
+        }
+      });
+
+      sFill = totalBlanks > 0 ? Math.round((rightBlanks / totalBlanks) * 24) : 0;
+      const autoTotal = sMcq + sTf + sOut + sFill;
+      saveState();
+      updateStats();
+
+      const banner = document.getElementById('mock-result-banner');
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-xs text-slate-500">自动判分成绩（不含 10 分编程题自评）</div>
+            <div class="text-3xl font-extrabold text-indigo-600 mt-0.5">${autoTotal} <span class="text-base font-normal text-slate-400">/ 90 分</span></div>
+            <div class="text-xs text-slate-600 mt-1">单选 ${sMcq}/40 · 判断 ${sTf}/6 · 读程序 ${sOut}/20 · 填空 ${sFill}/24（做错的题已自动收录至错题本）</div>
+          </div>
+          <button id="btn-restart-mock" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition">再来一套新模考</button>
+        </div>
+      `;
+      document.getElementById('btn-restart-mock').addEventListener('click', startMockExam);
+      renderMockPaper();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== 错题本与收藏夹 ====================
+    function renderWrongBook() {
+      document.getElementById('wb-wrong-cnt').textContent = state.wrongIds.length;
+      document.getElementById('wb-fav-cnt').textContent = state.favIds.length;
+
+      const ids = state.wbTab === 'wrong' ? state.wrongIds : state.favIds;
+      const listEl = document.getElementById('wb-list');
+
+      if (ids.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">当前${state.wbTab === 'wrong' ? '错题本' : '收藏夹'}为空，继续加油刷题吧！</div>`;
+        return;
+      }
+
+      const qs = ids.map(id => QUESTIONS.find(q => q.id === id)).filter(Boolean);
+      listEl.innerHTML = qs.map((q, idx) => `
+        <div class="bg-white rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap text-xs">
+              <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 font-semibold">${TYPE_NAMES[q.type]}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">${CHAPTER_NAMES[q.chapter]}</span>
+              <span class="text-slate-400">${escapeHtml(q.source)} · 考点 ${escapeHtml(q.point)}</span>
+            </div>
+            <div class="text-sm text-slate-800 truncate">${escapeHtml(q.stem)}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button data-jump="${q.id}" class="wb-jump px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">查看/重做</button>
+            ${state.wbTab === 'wrong'
+              ? `<button data-rm="${q.id}" class="wb-rm px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 text-xs transition">移出</button>`
+              : `<button data-unfav="${q.id}" class="wb-unfav px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-600 text-xs transition">取消收藏</button>`
+            }
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('.wb-jump').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.getAttribute('data-jump');
+          state.filters = { chapter: 'all', type: 'all', source: 'all', status: 'all', search: '' };
+          syncFilterInputs();
+          applyFilters();
+          const idx = state.filteredList.findIndex(x => x.id === qid);
+          if (idx >= 0) state.currentIndex = idx;
+          switchView('practice');
+          renderQuestion();
+          renderAnswerSheet();
+        });
+      });
+      listEl.querySelectorAll('.wb-rm').forEach(btn => {
+        btn.addEventListener('click', () => removeFromWrong(btn.getAttribute('data-rm')));
+      });
+      listEl.querySelectorAll('.wb-unfav').forEach(btn => {
+        btn.addEventListener('click', () => toggleFav(btn.getAttribute('data-unfav')));
+      });
+    }
+
+    // ==================== 考纲速查 ====================
+    function renderSyllabus() {
+      const container = document.getElementById('syllabus-container');
+      container.innerHTML = SYLLABUS.map(ch => {
+        const chCount = QUESTIONS.filter(q => q.chapter === ch.chapter).length;
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">${escapeHtml(ch.title)}</h3>
+                  <p class="text-xs text-slate-500">${escapeHtml(ch.subtitle)}</p>
+                </div>
+                <button data-ch="${ch.chapter}" class="syl-go px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-semibold transition shrink-0">
+                  去刷本章 (${chCount}题)
+                </button>
+              </div>
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                ${ch.items.map(it => `
+                  <li class="flex items-start gap-2 leading-relaxed">
+                    <span class="font-mono text-xs font-semibold text-slate-400 shrink-0 mt-0.5">${it.code}</span>
+                    <span>
+                      ${it.tag === '*' ? '<span class="inline-block px-1 py-0.2 rounded bg-amber-100 text-amber-800 font-bold text-[11px] mr-1">(*) 陷阱</span>' : ''}
+                      ${it.tag === '@' ? '<span class="inline-block px-1 py-0.2 rounded bg-rose-100 text-rose-700 font-bold text-[11px] mr-1">(@) 重点</span>' : ''}
+                      ${escapeHtml(it.text)}
+                    </span>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.syl-go').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.filters = { chapter: btn.getAttribute('data-ch'), type: 'all', source: 'all', status: 'all', search: '' };
+          syncFilterInputs();
+          applyFilters();
+          switchView('practice');
+        });
+      });
+    }
+
+    function syncFilterInputs() {
+      document.getElementById('filter-chapter').value = state.filters.chapter;
+      document.getElementById('filter-type').value = state.filters.type;
+      document.getElementById('filter-source').value = state.filters.source;
+      document.getElementById('filter-status').value = state.filters.status;
+      document.getElementById('filter-search').value = state.filters.search;
+    }
+
+    function switchView(viewName) {
+      state.view = viewName;
+      ['practice', 'mock', 'wrongbook', 'syllabus'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+        const btn = document.getElementById(`nav-${v}`);
+        btn.classList.toggle('active', v === viewName);
+        if (v !== viewName) btn.classList.add('text-slate-600');
+        else btn.classList.remove('text-slate-600');
+      });
+      if (viewName === 'wrongbook') renderWrongBook();
+      if (viewName === 'syllabus') renderSyllabus();
+    }
+
+    // ==================== 初始化与事件绑定 ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      updateStats();
+
+      document.getElementById('nav-practice').addEventListener('click', () => switchView('practice'));
+      document.getElementById('nav-mock').addEventListener('click', () => switchView('mock'));
+      document.getElementById('nav-wrongbook').addEventListener('click', () => switchView('wrongbook'));
+      document.getElementById('nav-syllabus').addEventListener('click', () => switchView('syllabus'));
+
+      ['chapter', 'type', 'source', 'status'].forEach(key => {
+        document.getElementById(`filter-${key}`).addEventListener('change', e => {
+          state.filters[key] = e.target.value;
+          applyFilters();
+        });
+      });
+      document.getElementById('filter-search').addEventListener('input', e => {
+        state.filters.search = e.target.value;
+        applyFilters();
+      });
+      document.getElementById('toggle-recite').addEventListener('change', e => {
+        state.reciteMode = e.target.checked;
+        renderQuestion();
+      });
+      document.getElementById('btn-shuffle').addEventListener('click', () => {
+        for (let i = state.filteredList.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [state.filteredList[i], state.filteredList[j]] = [state.filteredList[j], state.filteredList[i]];
+        }
+        state.currentIndex = 0;
+        renderQuestion();
+        renderAnswerSheet();
+        showToast('已随机打乱当前题目顺序');
+      });
+      document.getElementById('btn-reset-filters').addEventListener('click', () => {
+        state.filters = { chapter: 'all', type: 'all', source: 'all', status: 'all', search: '' };
+        syncFilterInputs();
+        applyFilters();
+      });
+      document.getElementById('btn-clear-progress').addEventListener('click', () => {
+        openModal('清空刷题记录', '确定要清空所有已作答记录、错题本和收藏夹吗？此操作无法撤销。', () => {
+          state.answers = {};
+          state.wrongIds = [];
+          state.favIds = [];
+          saveState();
+          updateStats();
+          applyFilters(true);
+          showToast('已清空全部刷题记录');
+        });
+      });
+
+      document.getElementById('btn-prev').addEventListener('click', () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          renderQuestion();
+          renderAnswerSheet();
+        }
+      });
+      document.getElementById('btn-next').addEventListener('click', () => {
+        if (state.currentIndex < state.filteredList.length - 1) {
+          state.currentIndex++;
+          renderQuestion();
+          renderAnswerSheet();
+        }
+      });
+
+      document.getElementById('btn-start-mock').addEventListener('click', startMockExam);
+      document.getElementById('btn-submit-mock').addEventListener('click', () => {
+        openModal('确认交卷', '确定现在交卷并由系统批改本次全真模考吗？', submitMockExam);
+      });
+      document.getElementById('btn-quit-mock').addEventListener('click', () => {
+        clearInterval(state.mock.timerId);
+        state.mock.active = false;
+        document.getElementById('mock-running').classList.add('hidden');
+        document.getElementById('mock-intro').classList.remove('hidden');
+      });
+
+      document.getElementById('wb-tab-wrong').addEventListener('click', () => {
+        state.wbTab = 'wrong';
+        document.getElementById('wb-tab-wrong').className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-rose-600 text-white transition';
+        document.getElementById('wb-tab-fav').className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        renderWrongBook();
+      });
+      document.getElementById('wb-tab-fav').addEventListener('click', () => {
+        state.wbTab = 'fav';
+        document.getElementById('wb-tab-fav').className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-amber-500 text-white transition';
+        document.getElementById('wb-tab-wrong').className = 'px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+        renderWrongBook();
+      });
+      document.getElementById('btn-practice-wb').addEventListener('click', () => {
+        state.filters = { chapter: 'all', type: 'all', source: 'all', status: state.wbTab === 'wrong' ? 'wrong' : 'fav', search: '' };
+        syncFilterInputs();
+        applyFilters();
+        switchView('practice');
+      });
+
+      document.getElementById('modal-cancel').addEventListener('click', closeModal);
+      document.getElementById('modal-confirm').addEventListener('click', () => {
+        const cb = modalConfirmCb;
+        closeModal();
+        if (cb) cb();
+      });
+
+      // 键盘快捷键（仅在刷题视图且未聚焦输入框时生效）
+      document.addEventListener('keydown', e => {
+        if (state.view !== 'practice') return;
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.key === 'ArrowLeft' && state.currentIndex > 0) {
+          state.currentIndex--;
+          renderQuestion();
+          renderAnswerSheet();
+        } else if (e.key === 'ArrowRight' && state.currentIndex < state.filteredList.length - 1) {
+          state.currentIndex++;
+          renderQuestion();
+          renderAnswerSheet();
+        } else {
+          const q = state.filteredList[state.currentIndex];
+          if (!q) return;
+          const k = e.key.toUpperCase();
+          if (q.type === 'mcq' && ['A', 'B', 'C', 'D'].includes(k)) {
+            recordAnswer(q, k, k === q.answer);
+          } else if (q.type === 'tf' && (k === 'T' || k === 'F')) {
+            recordAnswer(q, k, k === q.answer);
+          }
+        }
+      });
+
+      applyFilters();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
